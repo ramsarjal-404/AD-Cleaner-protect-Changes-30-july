@@ -1,0 +1,800 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Policy Management — Lepide Protect</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --navy:#1C4599; --navy-600:#183A81; --btn:#1C4599; --btn-600:#183A81;
+  --bg:#F5F7FD; --card:#FFFFFF; --line:#EAEDF6; --ink:#1E2432; --muted:#687386; --muted-2:#8A93A6;
+  --blue-800:#0A1959;
+  --th-bg:#F6F7F9; --th-ink:#364765; --tbl-border:#E6E7EC; --body-ink:#364765;
+  --green:#2E7D32; --blue:#0072C3; --gray:#8D8D8D; --disabled:#727171; --disabled-bg:#C6C6C6;
+  --shadow:0 1px 2px rgba(16,32,71,.04), 0 8px 24px rgba(16,32,71,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Open Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+a{text-decoration:none;color:inherit}
+:focus-visible{outline:3px solid rgba(41,150,211,.6);outline-offset:2px;border-radius:8px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#d5dbe8;border-radius:10px;border:2px solid var(--bg)}
+
+.app{display:flex;min-height:100vh}
+
+/* ---------------- Sidebar (shared with dashboard) ---------------- */
+.sidebar{width:96px;flex:0 0 96px;background:var(--navy);display:flex;flex-direction:column;align-items:center;padding:22px 0 18px;position:sticky;top:0;height:100vh;z-index:20}
+.logo{width:52px;height:52px;margin-bottom:20px;padding:9px;border-radius:14px;display:block;transition:background .16s,transform .12s}
+.logo:hover{background:rgba(255,255,255,.12)}
+.logo:active{transform:scale(.94)}
+.logo svg{width:100%;height:100%;display:block}
+.nav{display:flex;flex-direction:column;gap:6px;width:100%;align-items:center;flex:1;overflow:auto}
+.nav::-webkit-scrollbar{display:none}
+.nav-item{width:72px;padding:9px 6px 8px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#DDE6FF;transition:background .18s,color .18s,transform .12s;position:relative}
+.nav-item .ico{width:24px;height:24px;display:block}
+.nav-item .ico svg{width:100%;height:100%;display:block}
+.nav-item .ico svg [stroke]{stroke:currentColor}
+.nav-item .ico svg [fill="black"]{fill:currentColor}
+.nav-item span{font-family:'Open Sans',sans-serif;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.1px}
+.nav-item:hover{background:rgba(255,255,255,.10);color:#fff}
+.nav-item:active{transform:scale(.96)}
+.nav-item.active{background:rgba(233,238,250,.20);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.nav-item.active .ico svg [stroke]{stroke:#eaf0ff}
+.nav-item.active .ico svg [fill="black"]{fill:#dbe4ff}
+.nav-item.active .ico svg [stroke="white"]{stroke:var(--navy)}
+.side-bottom{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:10px}
+.side-bottom .gear{width:30px;height:30px;color:#DDE6FF}
+.side-bottom .gear svg{width:100%;height:100%}
+.avatar{width:34px;height:34px;border-radius:50%;background:#3D69B5;color:#fff;font-weight:700;font-size:13px;letter-spacing:.3px;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(255,255,255,.22)}
+
+/* nav flyout */
+.nav-flyout{position:fixed;z-index:60;display:none;flex-direction:column;gap:2px;min-width:214px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 38px rgba(16,32,71,.18)}
+.nav-flyout.show{display:flex;animation:flyIn .15s ease}
+@keyframes flyIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.nav-flyout__item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:10px;font-family:'Open Sans',sans-serif;font-size:14px;font-weight:600;color:var(--blue-800);transition:background .14s}
+.nav-flyout__item:hover{background:var(--bg)}
+.nav-flyout__item .fico{flex:0 0 22px;width:22px;height:22px;color:var(--navy);display:grid;place-items:center}
+.nav-flyout__item .fico svg{width:100%;height:100%}
+
+/* ---------------- Main ---------------- */
+.main{flex:1;min-width:0;padding:26px 30px 40px;display:flex;flex-direction:column}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.page-head h1{margin:0 0 8px;font-size:32px;line-height:36px;font-weight:700;color:var(--navy)}
+.crumb{display:flex;align-items:center;gap:8px;font-family:'Open Sans',sans-serif;font-size:13px;font-weight:500}
+.crumb a{color:var(--navy)}
+.crumb a:hover{text-decoration:underline}
+.crumb .sep{color:var(--muted-2)}
+.crumb .cur{color:var(--th-ink)}
+.btn-create{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;font-family:'Open Sans';font-size:14px;font-weight:700;padding:11px 22px;border-radius:50px;box-shadow:0 6px 16px rgba(28,69,153,.28);transition:background .16s,transform .12s}
+.btn-create:hover{background:var(--navy-600)}
+.btn-create:active{transform:scale(.98)}
+.btn-create .cp-caret{width:16px;height:16px;transition:transform .18s ease}
+.btn-create[aria-expanded="true"] .cp-caret{transform:rotate(180deg)}
+.policy-receipt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;margin-bottom:18px;padding:16px 18px;border:1.5px solid #BCD2C5;border-radius:14px;background:#F1F9F4}
+.policy-receipt__ico{width:40px;height:40px;border-radius:12px;background:#DDF2E5;color:#147A3C;display:grid;place-items:center}
+.policy-receipt__ico svg{width:21px;height:21px;stroke:currentColor}
+.policy-receipt h2{margin:0;font-size:16px;line-height:22px;color:#174D2E}
+.policy-receipt p{margin:3px 0 0;font-size:13px;line-height:19px;color:#3F6650}
+.policy-receipt__actions{display:flex;gap:10px;align-items:center}
+.receipt-btn{height:40px;padding:0 18px;border-radius:999px;font-size:13px;font-weight:700}
+.receipt-btn--primary{background:var(--navy);color:#fff}
+.receipt-btn--secondary{border:1.5px solid #C9D2E3;color:var(--navy);background:#fff}
+
+/* Create Policy hover menu */
+/* Dropdown style mirrors the Lepidus design-system Select (Forms/Dropdown/Select) */
+.cp-menu{position:fixed;z-index:70;display:none;flex-direction:column;gap:0;min-width:288px;padding:0;overflow:hidden;background:#fff;border:none;border-radius:20px;box-shadow:0 8px 24px rgba(7,16,61,.12)}
+.cp-menu.show{display:flex;animation:cpIn .15s ease}
+@keyframes cpIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.cp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;background:#c6d8ff;color:var(--navy);font-family:'Open Sans',sans-serif;font-size:15px;font-weight:600}
+.cp-head svg{width:16px;height:16px}
+.cp-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 20px;border-radius:0;font-family:'Open Sans',sans-serif;font-size:15px;font-weight:500;color:#1c4599;transition:background .14s}
+.cp-item:hover{background:#f6f6f6}
+.cp-ico{flex:0 0 20px;width:20px;height:20px;color:var(--navy);display:grid;place-items:center}
+.cp-ico svg{width:100%;height:100%}
+
+/* row action (kebab) menu */
+.row-menu{position:fixed;z-index:80;display:none;flex-direction:column;gap:1px;min-width:150px;width:max-content;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 38px rgba(16,32,71,.18)}
+.row-menu.show{display:flex;animation:cpIn .14s ease}
+.row-menu button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:9px 12px;border-radius:8px;font-family:'Open Sans',sans-serif;font-size:14px;font-weight:600;color:#364765;transition:background .13s,color .13s}
+.row-menu button:hover{background:#E4EDFF}
+.row-menu button.primary{color:var(--navy)}
+.row-menu button .rico{flex:0 0 18px;width:18px;height:18px;color:var(--navy);display:grid;place-items:center}
+.row-menu button .rico svg{width:100%;height:100%}
+.row-menu button .rchev{margin-left:auto;flex:0 0 16px;width:16px;height:16px;color:#8A93A6;display:grid;place-items:center}
+.row-menu button .rchev svg{width:100%;height:100%}
+
+/* ---------------- Table ---------------- */
+.pm-card{background:var(--card);border-radius:15px;box-shadow:var(--shadow);border:1px solid #eef1f8;overflow:hidden}
+.pm-scroll{overflow-x:auto}
+table.pm{width:100%;border-collapse:collapse;min-width:1180px}
+table.pm th,table.pm td{text-align:left;border-bottom:1px solid var(--tbl-border);border-right:1px solid var(--tbl-border)}
+table.pm th:last-child,table.pm td:last-child{border-right:none}
+/* header label row */
+.pm thead .h-label th{background:var(--th-bg);color:var(--th-ink);font-size:14px;font-weight:700;padding:13px 16px;white-space:nowrap;vertical-align:middle}
+.pm .th-in{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pm .sort{width:16px;height:16px;color:#9aa3b5;flex:0 0 auto;display:grid;place-items:center}
+.pm .sort svg{width:100%;height:100%}
+/* header search row */
+.pm thead .h-search th{background:#fff;padding:8px 12px;border-bottom:1px solid var(--tbl-border)}
+.pm .search{position:relative;display:flex;align-items:center}
+.pm .search input{width:100%;height:30px;border:none;border-radius:0;padding:0 26px 0 2px;font-size:13px;color:var(--body-ink);background:transparent}
+.pm .search input::placeholder{color:#C0C6D4}
+.pm .search input:focus{outline:none;box-shadow:none}
+.pm .search .mag{position:absolute;right:4px;width:15px;height:15px;color:#9aa3b5;pointer-events:none}
+.pm .search .mag svg{width:100%;height:100%}
+.pm .search.empty{visibility:hidden}
+/* body */
+.pm tbody td{padding:14px 16px;font-size:14px;color:var(--body-ink);vertical-align:middle;white-space:nowrap}
+.pm tbody tr:hover{background:#FAFBFE}
+.pm .c-name{font-weight:600;color:#26324a}
+.pm .c-name__in{display:flex;align-items:center;max-width:250px}
+.pm .c-name__t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pm .c-muted{color:var(--gray)}
+.pm .c-desc{color:var(--body-ink);max-width:230px;overflow:hidden;text-overflow:ellipsis}
+/* newly created policy row */
+.pm .pm-new{flex:0 0 auto;margin-left:8px;padding:2px 8px;border-radius:20px;background:var(--green);color:#fff;font-size:11px;font-weight:700;letter-spacing:.2px;transition:opacity .3s ease}
+.pm .pm-new.pm-new--out{opacity:0}
+.pm-row--new{background:#EFFaf3!important;box-shadow:inset 3px 0 0 var(--green);animation:pm-rowin .18s ease both}
+.pm-row--new:hover{background:#E6F7ED!important}
+/* new-row highlight eases back to a normal row after 3s */
+.pm-row--settle{transition:background-color .45s ease, box-shadow .45s ease}
+
+/* Type cell — module chip + sub-type subline */
+.pm .c-type{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.pm-mod{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;line-height:1;white-space:nowrap}
+.pm-mod svg{width:13px;height:13px;flex:0 0 auto}
+.mod--cleaner{background:#E4EDFF;color:#1C4599}
+.mod--permission{background:#EDE7FB;color:#6D28D9}
+.pm .c-type__sub{font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* module filter — segmented tabs */
+.pm-filter{display:inline-flex;align-items:center;gap:4px;margin:0 0 16px;padding:4px;background:#EEF2FB;border-radius:999px}
+.pm-filter__tab{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:999px;font-size:13px;font-weight:600;color:#5B6B85;background:none;border:none;cursor:pointer;transition:background-color .15s,color .15s}
+.pm-filter__tab .fcount{font-size:11px;font-weight:700;opacity:.75}
+.pm-filter__tab:hover:not(.is-on){color:var(--navy)}
+.pm-filter__tab.is-on{background:var(--navy);color:#fff}
+.pm-filter__tab.is-on .fcount{opacity:.85}
+@keyframes pm-rowin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* status */
+.pm-status{min-width:190px}
+.pm-status__top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.pm-status__label{font-size:12px;font-weight:600}
+.pm-status__pct{font-size:12px;font-weight:600}
+.pm-status .clock{width:15px;height:15px;color:var(--gray)}
+.pm-status .clock svg{width:100%;height:100%}
+.pm-bar{height:6px;border-radius:6px;background:#E9EDF6;overflow:hidden}
+.pm-bar>span{display:block;height:100%;border-radius:6px}
+/* Progress settles quickly and functionally, in line with Lepidus motion. */
+.pm-fill{width:var(--w);animation:pm-fill .24s ease var(--d,0ms) both}
+@keyframes pm-fill{from{width:0}to{width:var(--w)}}
+@media (prefers-reduced-motion:reduce){
+  .pm-fill{animation:none}
+}
+.s-completed .pm-status__label,.s-completed .pm-status__pct{color:var(--green)}
+.s-completed .pm-bar>span{background:var(--green)}
+.s-progress .pm-status__label,.s-progress .pm-status__pct{color:var(--blue)}
+.s-progress .pm-bar>span{background:var(--blue)}
+.s-queue .pm-status__label{color:var(--gray)}
+.s-queue .pm-bar>span{background:#B9C0CE}
+.s-draft .pm-status__label,.s-draft .pm-status__pct{color:#5B6478}
+.s-draft .pm-bar>span{background:#C6CEDC}
+
+/* toggle */
+.pm-toggle{width:40px;height:22px;border-radius:50px;background:var(--disabled-bg);position:relative;transition:background .18s;flex:0 0 auto}
+.pm-toggle::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.pm-toggle.on{background:var(--navy)}
+.pm-toggle.on::after{transform:translateX(18px)}
+
+/* kebab */
+.pm-kebab{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#5b6478;transition:background .14s}
+.pm-kebab:hover{background:#EEF2FB}
+.pm-kebab svg{width:18px;height:18px}
+
+/* pagination */
+.pm-foot{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:20px 12px 6px;font-size:13px;color:var(--body-ink)}
+.pm-foot .total{color:#5b6478;margin-right:6px}
+.pg{height:32px;padding:0 16px;border-radius:50px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:background .14s,transform .12s}
+.pg.ghost{background:#EDEFF5;color:#5B6478;cursor:not-allowed}
+.pg.solid{background:var(--navy);color:#fff}
+.pg.solid:hover{background:var(--navy-600)}
+.pg.solid:active{transform:scale(.97)}
+.pg-num{display:inline-flex;align-items:center;gap:6px}
+.pg-num input{width:52px;height:32px;border:1px solid var(--navy);border-radius:50px;text-align:center;font-size:13px;font-weight:600;color:var(--navy)}
+.pg-num .of{color:#5b6478}
+.pg-size{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid #E1E5EF;border-radius:8px;color:var(--body-ink);font-weight:600}
+.pg-size svg{width:14px;height:14px;color:#9aa3b5}
+
+/* toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:#141B2E;color:#fff;padding:11px 20px;border-radius:30px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transition:.25s;z-index:90}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:1100px){
+  table.pm{min-width:820px}
+  .pm th:nth-child(2),.pm td:nth-child(2),.pm th:nth-child(4),.pm td:nth-child(4){display:none}
+}
+@media(max-width:720px){
+  .sidebar{width:76px;flex-basis:76px}
+  .main{padding:20px 14px 32px}
+  .page-head{align-items:center}
+  .page-head h1{font-size:24px;line-height:30px}
+  .policy-receipt{grid-template-columns:auto 1fr}
+  .policy-receipt__actions{grid-column:1/-1;justify-content:flex-end}
+  .pm-scroll{overflow:visible}
+  table.pm,table.pm tbody{display:block;min-width:0}
+  table.pm thead{display:none}
+  table.pm tr{display:grid;gap:0;margin:12px;border:1px solid var(--tbl-border);border-radius:12px;overflow:hidden;background:#fff}
+  table.pm td,table.pm td:nth-child(n){display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 14px;border-right:0;white-space:normal}
+  table.pm td::before{content:attr(data-label);font-size:12px;font-weight:700;color:#687386}
+  table.pm td.c-name{font-size:15px}
+  table.pm td.c-name::before{content:"Policy"}
+  .pm-status{min-width:150px;max-width:190px}
+  .pm-foot{padding:14px}
+  .pm-foot .pg-size,.pm-foot .total{display:none}
+}
+.confirm-backdrop{position:fixed;inset:0;z-index:210;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(7,16,61,.54)}
+.confirm-backdrop.show{display:flex;animation:confirmFade .18s ease}
+@keyframes confirmFade{from{opacity:0}to{opacity:1}}
+.confirm-dialog{width:min(480px,100%);padding:24px;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(7,16,61,.28)}
+.confirm-dialog__icon{width:42px;height:42px;margin-bottom:16px;border-radius:12px;display:grid;place-items:center;background:#FFF0EF;color:#C12D27}
+.confirm-dialog__icon svg{width:22px;height:22px;stroke:currentColor}
+.confirm-dialog h2{margin:0 0 8px;font-size:20px;line-height:28px;color:var(--blue-800)}
+.confirm-dialog p{margin:0;color:#5B6478;font-size:14px;line-height:21px}
+.confirm-ack{display:flex;gap:10px;margin-top:18px;padding:12px;border:1px solid #E1E5EF;border-radius:12px;font-size:13px;line-height:19px;color:#364765}
+.confirm-ack input{width:18px;height:18px;flex:0 0 auto}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.confirm-actions button{height:42px;padding:0 20px;border-radius:999px;font-size:13px;font-weight:700}
+.confirm-cancel{border:1.5px solid #C9D2E3;color:var(--navy);background:#fff}
+.confirm-submit{background:var(--navy);color:#fff}
+.confirm-submit.danger{background:#C12D27}
+.confirm-submit:disabled{background:#C6C6C6;color:#727171;cursor:not-allowed}
+.gmail-alert{position:fixed;right:24px;bottom:24px;z-index:205;width:min(408px,calc(100vw - 32px));display:grid;grid-template-columns:40px minmax(0,1fr) 30px;gap:12px;padding:14px 12px 14px 16px;border:1px solid #E0E3E7;border-radius:14px;background:#fff;box-shadow:0 12px 36px rgba(32,33,36,.24);opacity:0;transform:translateY(18px);transition:opacity .18s ease,transform .18s ease}
+.gmail-alert.show{opacity:1;transform:none}
+.gmail-alert__avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#E8F0FE;color:#1A73E8;font-size:15px;font-weight:700}
+.gmail-alert__open{min-width:0;padding:0;text-align:left;color:#202124}
+.gmail-alert__top{display:flex;align-items:center;gap:8px;min-width:0}
+.gmail-alert__from{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700}
+.gmail-alert__label{padding:2px 7px;border-radius:999px;background:#E8F0FE;color:#1967D2;font-size:10px;font-weight:700}
+.gmail-alert__time{margin-left:auto;color:#5F6368;font-size:11px;font-weight:500}
+.gmail-alert__subject{margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+.gmail-alert__snippet{margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5F6368;font-size:12px}
+.gmail-alert__close{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#5F6368}
+.gmail-alert__close:hover{background:#F1F3F4;color:#202124}
+.gmail-alert__close svg{width:16px;height:16px;stroke:currentColor}
+@media(max-width:640px){.gmail-alert{right:16px;bottom:16px}}
+</style>
+<link rel="stylesheet" href="lepidus-form-controls.css?v=20260729-8">
+<link rel="stylesheet" href="lepidus-product-polish.css?v=20260726-1">
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a class="logo" href="home.html" title="Back to home" aria-label="Back to home">
+      <svg viewBox="0 0 49 49" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.2615 3.31445C12.627 3.44802 13.1673 4.92092 13.3454 5.33543L14.5494 8.1103L18.9486 18.2307L20.2913 21.3349C20.5439 21.9145 20.8581 22.682 21.1649 23.216C18.3854 23.1598 15.5812 23.2309 12.802 23.2007L12.6923 23.1939C12.4534 23.0576 10.5273 18.4057 10.2672 17.8012L6.17776 8.40519C5.46047 6.76452 4.72142 4.96106 3.96265 3.3555C4.7272 3.29014 6.03557 3.32966 6.82552 3.33042C8.63751 3.34017 10.4496 3.33485 12.2615 3.31445Z" fill="#2996D3"/><path d="M29.1028 3.34792C30.8256 3.28068 32.5826 3.35914 34.3165 3.33173C34.6866 3.32587 37.455 3.23796 37.5821 3.46679C37.9367 4.1052 38.3336 5.108 38.628 5.79212L40.5119 10.1314C42.334 14.3772 44.2634 18.6407 46.0542 22.9052C46.1249 23.0736 46.1225 23.0629 46.0966 23.2395C45.6518 23.1674 43.8579 23.197 43.3406 23.1969C41.4734 23.1921 39.606 23.1971 37.7388 23.2117C37.1569 22.1194 36.5514 20.5443 36.0331 19.3562L32.6422 11.5536L30.0055 5.50614C29.8671 5.18759 29.1279 3.55488 29.1028 3.34792Z" fill="#2996D3"/><path d="M16.5488 3.34722C18.2151 3.28242 20.043 3.36215 21.7255 3.3314C22.2986 3.32093 24.4814 3.29072 24.9383 3.37642C25.4263 3.97462 26.6296 7.05449 27.0077 7.91731L31.3158 17.8506C31.6231 18.5618 33.5914 22.8401 33.6065 23.2104C30.7755 23.1924 27.9445 23.1922 25.1135 23.2099C25.009 22.7787 24.517 21.7281 24.3162 21.2745C23.8916 20.3145 23.4731 19.3518 23.0605 18.3866L17.8749 6.43626C17.6831 5.98374 16.5872 3.60458 16.5488 3.34722Z" fill="#2996D3"/><path d="M4.01288 26.1863C4.9509 26.221 6.01806 26.1988 6.96366 26.1998L12.4359 26.1889C13.2972 27.8958 14.208 30.1573 14.9738 31.9446L18.376 39.7677L20.1963 43.9547C20.3686 44.3415 21.0247 45.7138 21.1026 46.0087C18.2604 46.0405 15.4093 45.993 12.5663 46.0309C12.4843 45.6922 12.0307 44.7148 11.873 44.3528L10.421 41.015L5.23578 29.1014C5.0777 28.7399 4.0195 26.3938 4.01288 26.1863Z" fill="#2996D3"/><path d="M29.094 26.1916C31.8621 26.2399 34.7603 26.2038 37.5356 26.1892C38.0332 27.203 38.4107 28.1521 38.8637 29.1782L42.3211 37.1314C43.2005 39.1093 44.0613 41.0954 44.9035 43.0894C45.2779 43.9576 45.8848 45.1548 46.1632 46.0311C45.0741 45.9886 43.8195 46.0152 42.7175 46.0153C41.0345 46.0092 39.3515 46.0151 37.6685 46.0329C37.5727 45.6487 37.0777 44.6129 36.8926 44.1906L35.3879 40.7257L30.5817 29.6521C30.3776 29.1881 29.1287 26.5008 29.094 26.1916Z" fill="#2996D3"/><path d="M16.5668 26.1489C16.9923 26.2291 18.3405 26.2015 18.8322 26.2017L23.1847 26.1945C23.6967 26.1907 24.414 26.1533 24.9079 26.2341C24.9986 26.249 25.2406 26.6862 25.2929 26.8045C25.959 28.3114 26.6093 29.8375 27.2668 31.3472L31.962 42.1298C32.5192 43.3817 33.0407 44.7858 33.6668 45.9944C33.2779 46.0511 31.4211 46.0185 30.9602 46.0183C29.018 46.0114 27.0758 46.015 25.1336 46.0291C24.5655 44.5099 23.5807 42.4362 22.9115 40.8931L18.2363 30.1225C18.0186 29.6187 16.607 26.4992 16.5668 26.1489Z" fill="#2996D3"/></svg>
+    </a>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-bottom">
+      <button class="gear" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M9.671 4.136a2.32 2.32 0 0 1 4.658 0 2.32 2.32 0 0 0 3.463 1.435 2.32 2.32 0 0 1 2.329 4.033 2.32 2.32 0 0 0 0 4.03 2.32 2.32 0 0 1-2.33 4.035 2.32 2.32 0 0 0-3.462 1.436 2.32 2.32 0 0 1-4.658 0 2.32 2.32 0 0 0-3.463-1.436 2.32 2.32 0 0 1-2.328-4.033 2.32 2.32 0 0 0 0-4.032A2.32 2.32 0 0 1 6.21 5.57a2.32 2.32 0 0 0 3.462-1.435Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+      <div class="avatar" title="Ramsarjal">AC</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <h1>Policy Management</h1>
+        <nav class="crumb" aria-label="Breadcrumb">
+          <a href="dashboard.html">Dashboard</a><span class="sep">/</span><span class="cur">Policy Management</span>
+        </nav>
+      </div>
+      <button class="btn-create" id="createBtn">Create Policy <svg class="cp-caret" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+
+    <div id="receiptMount"></div>
+    <div class="pm-filter" id="pmFilter" role="tablist" aria-label="Filter by policy type">
+      <button class="pm-filter__tab is-on" data-mod="all" role="tab" aria-selected="true">All <span class="fcount" data-count="all"></span></button>
+      <button class="pm-filter__tab" data-mod="cleaner" role="tab" aria-selected="false">AD Cleaner <span class="fcount" data-count="cleaner"></span></button>
+      <button class="pm-filter__tab" data-mod="permission" role="tab" aria-selected="false">Permission <span class="fcount" data-count="permission"></span></button>
+    </div>
+    <div class="pm-card">
+      <div class="pm-scroll">
+        <table class="pm" id="pmTable">
+          <thead>
+            <tr class="h-label" id="hLabel"></tr>
+            <tr class="h-search" id="hSearch"></tr>
+          </thead>
+          <tbody id="pmBody"></tbody>
+        </table>
+      </div>
+      <div class="pm-foot">
+        <span class="total">Total records: 0</span>
+        <button class="pg ghost" disabled>First</button>
+        <button class="pg ghost" disabled>Previous</button>
+        <span class="pg-num"><input id="pgNum" value="2" aria-label="Page number"/><span class="of">/5</span></span>
+        <button class="pg solid" data-pg="next">Next</button>
+        <button class="pg solid" data-pg="last">Last</button>
+        <span class="pg-size">50/Page
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="confirm-backdrop" id="confirmBackdrop" aria-hidden="true">
+  <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+    <div class="confirm-dialog__icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmBody"></p>
+    <label class="confirm-ack" id="confirmAckWrap" hidden><input type="checkbox" id="confirmAck"><span id="confirmAckText"></span></label>
+    <div class="confirm-actions">
+      <button class="confirm-cancel" id="confirmCancel" type="button">Cancel</button>
+      <button class="confirm-submit" id="confirmSubmit" type="button"></button>
+    </div>
+  </section>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1900);}
+function showMailPreview(receipt){
+  const existing=$('.gmail-alert'); if(existing)existing.remove();
+  const params=new URLSearchParams({
+    type:'policy',
+    name:receipt.name||'AD Cleaner policy',
+    domain:receipt.domain||'LPDE4.local',
+    schedule:receipt.schedule||'Not scheduled',
+    action:receipt.action||'No cleanup actions'
+  });
+  const preview=document.createElement('aside');
+  preview.className='gmail-alert';
+  preview.setAttribute('role','region');
+  preview.setAttribute('aria-labelledby','gmailAlertSubject');
+  preview.innerHTML=`
+    <span class="gmail-alert__avatar" aria-hidden="true">L</span>
+    <button class="gmail-alert__open" type="button">
+      <span class="gmail-alert__top"><span class="gmail-alert__from">Lepide AD Cleaner</span><span class="gmail-alert__label">Inbox</span><span class="gmail-alert__time">now</span></span>
+      <span class="gmail-alert__subject" id="gmailAlertSubject">${esc(receipt.name)} saved as inactive</span>
+      <span class="gmail-alert__snippet">Open the confirmation email in Gmail view.</span>
+    </button>
+    <button class="gmail-alert__close" type="button" aria-label="Dismiss email notification"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  document.body.appendChild(preview);
+  preview.querySelector('.gmail-alert__open').addEventListener('click',()=>{location.href=`notification.html?${params}`;});
+  preview.querySelector('.gmail-alert__close').addEventListener('click',()=>preview.remove());
+  requestAnimationFrame(()=>requestAnimationFrame(()=>preview.classList.add('show')));
+}
+const confirmBackdrop=$('#confirmBackdrop');
+let confirmAction=null;
+let confirmReturnFocus=null;
+function closeConfirm(){
+  confirmBackdrop.classList.remove('show');
+  confirmBackdrop.setAttribute('aria-hidden','true');
+  confirmAction=null;
+  confirmReturnFocus?.focus();
+  confirmReturnFocus=null;
+}
+function openConfirm({title,body,confirmLabel='Confirm',danger=false,acknowledgement='',onConfirm,returnFocus}){
+  confirmReturnFocus=returnFocus||document.activeElement;
+  $('#confirmTitle').textContent=title;
+  $('#confirmBody').textContent=body;
+  $('#confirmSubmit').textContent=confirmLabel;
+  $('#confirmSubmit').classList.toggle('danger',danger);
+  $('#confirmAckWrap').hidden=!acknowledgement;
+  $('#confirmAckText').textContent=acknowledgement;
+  $('#confirmAck').checked=false;
+  $('#confirmSubmit').disabled=!!acknowledgement;
+  confirmAction=onConfirm;
+  confirmBackdrop.classList.add('show');
+  confirmBackdrop.setAttribute('aria-hidden','false');
+  setTimeout(()=>$('#confirmCancel').focus(),0);
+}
+$('#confirmCancel').addEventListener('click',closeConfirm);
+$('#confirmAck').addEventListener('change',event=>{$('#confirmSubmit').disabled=!event.target.checked;});
+$('#confirmSubmit').addEventListener('click',()=>{const action=confirmAction;closeConfirm();action?.();});
+confirmBackdrop.addEventListener('click',event=>{if(event.target===confirmBackdrop)closeConfirm();});
+confirmBackdrop.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();closeConfirm();return;}
+  if(event.key!=='Tab')return;
+  const focusable=[...confirmBackdrop.querySelectorAll('button:not(:disabled),input:not([hidden])')].filter(node=>node.offsetParent!==null);
+  const first=focusable[0],last=focusable.at(-1);
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
+});
+
+/* ---------- sidebar nav (shared model with dashboard) ---------- */
+const NAVICON={
+ 'Lepide AI':'<path d="M19.12 3.88c.99.99 1.25 2.72.62 4.89C19.12 10.91 17.66 13.33 15.5 15.5c-2.17 2.16-4.59 3.62-6.73 4.24-2.17.63-3.9.37-4.89-.62-.99-.99-1.25-2.72-.62-4.88.62-2.15 2.08-4.57 4.24-6.73 2.17-2.17 4.59-3.62 6.73-4.24 2.17-.63 3.9-.37 4.89.62Z" stroke="black" stroke-width="1.25"/><path d="M3.88 3.88c.99-.99 2.72-1.25 4.89-.62 2.14.62 4.57 2.08 6.73 4.24 2.17 2.17 3.62 4.59 4.24 6.73.63 2.17.37 3.9-.62 4.89-.99.99-2.72 1.25-4.89.62-2.14-.62-4.57-2.08-6.73-4.24C5.34 13.33 3.88 10.91 3.26 8.77c-.63-2.17-.37-3.9.62-4.89Z" stroke="black" stroke-width="1.25"/><path d="M9.62 8.65h1.13l.84 2.76H10.46l-.84-2.76Zm0 3.15h1.13l.84 2.76H10.46l-.84-2.76Zm1.58-3.15h1.1l.81 2.76h-1.09l-.82-2.76Zm0 3.15h1.1l.81 2.76h-1.09l-.82-2.76Zm1.51-3.15h1.13l.84 2.76h-1.13l-.84-2.76Zm0 3.15h1.13l.84 2.76h-1.13l-.84-2.76Z" fill="black"/>',
+ 'Auditor':'<path d="M8 14l-.357 1.784C7.335 17.324 7.181 18.094 6.628 18.547 6.075 19 5.291 19 3.721 19H2M2 17v4M16.951 11.508l4.252.033a.6.6 0 0 1 .358.088.75.75 0 0 1 .349.712L19.486 17.555a.6.6 0 0 1-1.05.113L15.599 14.2M15.149 15.097l2.254-4.486a1.5 1.5 0 0 0-.688-2.008L7.685 3.33a3 3 0 0 0-4.007 1.32L2.325 7.342c-.747 1.487-.164 3.306 1.302 4.064l8.849 4.572a1.5 1.5 0 0 0 2.673-.881Z" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ 'Trust':'<path d="M7.485 11.197l2.879 2.879 5.037-5.038M3.167 4v9.356a7.917 7.917 0 0 0 15.833 0V4H3.167Z" stroke="black" stroke-width="1.44"/>',
+ 'Detect':'<path d="M2 12h3M19 12h3M12 22v-3M12 5V2" stroke="black" stroke-width="1.5" stroke-linecap="round"/><path d="M10 12h4M12 14v-4" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 3.34A10 10 0 0 1 12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12c0-1.82.49-3.53 1.34-5" stroke="black" stroke-width="1.5" stroke-linecap="round"/>',
+ 'Protect':'<path d="M8.76 3.95l3.31 3.4h6.61a3.37 3.37 0 0 1 3.37 3.45v6.8a3.37 3.37 0 0 1-3.37 3.45H4.32a3.37 3.37 0 0 1-3.37-3.45V7.4a3.37 3.37 0 0 1 3.37-3.45h4.44Z" fill="black"/><path d="M6.9 13.9l1.28 1.18 2.23-2.04M5 11v3.79a3.5 3.5 0 0 0 7 0V11H5Z" stroke="white" stroke-width="1"/>',
+ 'Identify':'<path d="M12.37 4.63a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4Z" stroke="black" stroke-width="1.4"/><path d="M19.08 19.53c0-3.77-3-4.88-6.71-4.88s-6.71 1.11-6.71 4.88" stroke="black" stroke-width="1.4"/><path d="M8.75 1.98H5a2 2 0 0 0-2 2v6.24a2 2 0 0 0 2 2h2.31M16.25 1.98H20a2 2 0 0 1 2 2v6.24a2 2 0 0 1-2 2h-2.31" stroke="black" stroke-width="1.4"/>',
+ 'My Lepide':'<path d="M4.64 1.6h1.25c.28 0 .53.19.61.46l2.12 7.33c.11.4-.19.81-.61.81H6.76c-.28 0-.53-.19-.61-.46L4.03 2.41c-.12-.4.19-.81.61-.81Zm0 11.2h1.25c.28 0 .53.19.61.46l2.12 7.33c.11.4-.19.81-.61.81H6.76c-.28 0-.53-.19-.61-.46l-2.12-7.33c-.12-.4.19-.81.61-.81Zm5.52-11.2h1.38c.28 0 .53.19.61.46l2.19 7.32c.12.41-.19.82-.61.82h-1.37c-.28 0-.53-.19-.61-.46L9.56 2.42c-.12-.41.19-.82.61-.82Zm0 11.2h1.38c.28 0 .53.19.61.46l2.19 7.32c.12.41-.19.82-.61.82h-1.37c-.28 0-.53-.19-.61-.46l-2.19-7.33c-.12-.41.19-.82.61-.81Zm5.28-11.2h1.37c.28 0 .53.19.61.46l2.19 7.32c.12.41-.19.82-.61.82h-1.37c-.28 0-.53-.19-.61-.46l-2.19-7.33c-.12-.41.19-.82.61-.81Zm0 11.2h1.37c.28 0 .53.19.61.46l2.19 7.32c.12.41-.19.82-.61.82h-1.37c-.28 0-.53-.19-.61-.46l-2.19-7.33c-.12-.41.19-.82.61-.81Z" stroke="black" stroke-width="1.2"/>',
+ 'Dashboard':'<path d="M8.4 3H5.6C4.72 3 4 3.72 4 4.6v4.8C4 10.28 4.72 11 5.6 11h2.8c.88 0 1.6-.72 1.6-1.6V4.6C10 3.72 9.28 3 8.4 3ZM8.4 15H5.6c-.88 0-1.6.72-1.6 1.6v2.8C4 20.28 4.72 21 5.6 21h2.8c.88 0 1.6-.72 1.6-1.6v-2.8c0-.88-.72-1.6-1.6-1.6ZM18.4 3h-2.8c-.88 0-1.6.72-1.6 1.6v2.8c0 .88.72 1.6 1.6 1.6h2.8c.88 0 1.6-.72 1.6-1.6V4.6c0-.88-.72-1.6-1.6-1.6ZM18.4 13h-2.8c-.88 0-1.6.72-1.6 1.6v4.8c0 .88.72 1.6 1.6 1.6h2.8c.88 0 1.6-.72 1.6-1.6v-4.8c0-.88-.72-1.6-1.6-1.6Z" stroke="black" stroke-width="1.5" stroke-linejoin="round"/>'
+};
+const NAV=['Lepide AI','Auditor','Trust','Detect','Protect','Identify','My Lepide','Dashboard'];
+
+/* flyout */
+const FICON={
+ 'Team Management':'<svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8.2" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M3.6 19a5.4 5.4 0 0 1 10.8 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16.1 6.4a3 3 0 0 1 0 5.6M15.4 14.6A5.4 5.4 0 0 1 18.4 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ 'Policy Management':'<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4.2" width="14" height="16.6" rx="2.2" stroke="currentColor" stroke-width="1.6"/><path d="M9 3.2h6a1 1 0 0 1 1 1V6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4.2a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.6 11.2h6.8M8.6 15.2h4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+};
+const SUBMENU={'Protect':['Team Management','Policy Management']};
+const SUBLINK={'Policy Management':'policy-management.html'};
+
+const flyout=document.createElement('div');flyout.className='nav-flyout';flyout.setAttribute('role','menu');document.body.appendChild(flyout);
+let flyTimer=null;
+function buildFlyout(name){
+  flyout.innerHTML=SUBMENU[name].map(l=>`<button type="button" class="nav-flyout__item" role="menuitem" data-sub="${l}"><span class="fico">${FICON[l]}</span><span>${l}</span></button>`).join('');
+  flyout.querySelectorAll('[data-sub]').forEach(b=>{b.onclick=()=>{const l=b.dataset.sub;if(SUBLINK[l]){location.href=SUBLINK[l];}else{hideFlyout();toast(l);}};});
+}
+function showFlyout(name,a){clearTimeout(flyTimer);buildFlyout(name);flyout.classList.add('show');const r=a.getBoundingClientRect(),fh=flyout.offsetHeight;flyout.style.left=(r.right+8)+'px';flyout.style.top=Math.max(12,Math.min(r.top,innerHeight-fh-12))+'px';}
+function hideFlyout(){flyout.classList.remove('show');}
+function scheduleHide(){clearTimeout(flyTimer);flyTimer=setTimeout(hideFlyout,180);}
+flyout.addEventListener('mouseenter',()=>clearTimeout(flyTimer));
+flyout.addEventListener('mouseleave',scheduleHide);
+
+const nav=$('#nav');
+NAV.forEach(name=>{
+  const b=document.createElement('button');
+  b.className='nav-item'+(name==='Protect'?' active':'');
+  b.dataset.name=name;
+  b.innerHTML=`<span class="ico"><svg viewBox="0 0 24 24" fill="none">${NAVICON[name]}</svg></span><span>${name}</span>`;
+  b.onclick = name==='Protect'
+    ? ()=>{location.href='dashboard.html?module='+encodeURIComponent(name);}
+    : ()=>toast('This prototype is for the Protect module only.');
+  if(SUBMENU[name]){b.setAttribute('aria-haspopup','true');b.addEventListener('mouseenter',()=>showFlyout(name,b));b.addEventListener('mouseleave',scheduleHide);}
+  nav.appendChild(b);
+});
+
+/* ---------- table ---------- */
+const SORT='<svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M7 10l5-5 5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const MAG='<svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-3.2-3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const CLOCK='<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.6V12l3 1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KEBAB='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg>';
+
+const COLS=[
+  {key:'name',label:'Policy Name',sort:true,search:true},
+  {key:'desc',label:'Description',sort:true,search:true},
+  {key:'status',label:'Status',sort:true,search:true},
+  {key:'updated',label:'Last Update',sort:true,search:true},
+  {key:'ptype',label:'Type',sort:true,search:true},
+  {key:'scheduled',label:'Scheduled Date',sort:true,search:true},
+  {key:'active',label:'Active/Inactive',sort:false,search:false},
+  {key:'action',label:'Action',sort:true,search:true}
+];
+
+/* status presets */
+const ST={
+  completed:{cls:'s-completed',label:'Completed',pct:100},
+  progress:{cls:'s-progress',label:'Running',pct:75},
+  scheduled:{cls:'s-queue',label:'Scheduled',pct:0,clock:true},
+  draft:{cls:'s-draft',label:'Inactive draft',pct:0}
+};
+
+/* policy module (family) — icon + label reused from the Create Policy menu */
+const MOD_LOCK='<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg>';
+const MOD_SPARK='<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const MODS={
+  cleaner:{label:'AD Cleaner',cls:'mod--cleaner',icon:MOD_SPARK},
+  permission:{label:'Permission',cls:'mod--permission',icon:MOD_LOCK}
+};
+
+let ROWS=[
+  {name:'Dormant privileged accounts',desc:'Disable privileged accounts after 45 days of inactivity.',s:'scheduled',updated:'24 Jul 2026, 10:42',module:'cleaner',ptype:'Inactive Account Cleanup',scheduled:'25 Jul 2026, 02:00',active:true},
+  {name:'Excessive permission remediation',desc:'Remove standing admin rights that exceed least privilege.',s:'scheduled',updated:'24 Jul 2026, 12:15',module:'permission',ptype:'Least Privilege Enforcement',scheduled:'26 Jul 2026, 02:00',active:true},
+  {name:'Contractor account lifecycle',desc:'Move expired contractor accounts to the quarantine OU.',s:'completed',updated:'24 Jul 2026, 09:18',module:'cleaner',ptype:'Inactive Account Cleanup',scheduled:'25 Jul 2026, 01:30',active:true},
+  {name:'Stale share access review',desc:'Flag and revoke share access unused for more than 90 days.',s:'completed',updated:'23 Jul 2026, 09:40',module:'permission',ptype:'Access Review',scheduled:'26 Jul 2026, 01:00',active:true},
+  {name:'Service account review',desc:'Report inactive service accounts without changing them.',s:'draft',updated:'23 Jul 2026, 16:05',module:'cleaner',ptype:'Inactive Account Report',scheduled:'Not scheduled',active:false},
+  {name:'Regional user cleanup',desc:'Cleanup policy for regional office organizational units.',s:'progress',updated:'23 Jul 2026, 14:22',module:'cleaner',ptype:'Inactive Account Cleanup',scheduled:'Running now',active:true},
+  {name:'Leaver account quarantine',desc:'Move inactive leaver accounts to the quarantine OU.',s:'scheduled',updated:'22 Jul 2026, 11:40',module:'cleaner',ptype:'Inactive Account Cleanup',scheduled:'25 Jul 2026, 03:00',active:true},
+  {name:'Legacy computer accounts',desc:'Disable computer accounts inactive for more than 120 days.',s:'completed',updated:'21 Jul 2026, 18:10',module:'cleaner',ptype:'Inactive Computer Cleanup',scheduled:'28 Jul 2026, 02:30',active:true}
+];
+try{
+  const deletedNames=new Set(JSON.parse(localStorage.getItem('lepide.deletedPolicies')||'[]'));
+  ROWS=ROWS.filter(row=>!deletedNames.has(row.name));
+}catch(error){}
+
+/* policies created by the AD Cleaner wizard (stored client-side) — newest first, on top */
+let CREATED=[];
+try{ CREATED=JSON.parse(localStorage.getItem('lepide.adCleaner.policies')||'[]'); }catch(e){ CREATED=[]; }
+let newFlash=null; try{ newFlash=sessionStorage.getItem('lepide.newPolicy'); }catch(e){}
+CREATED.slice().forEach(p=>{
+  ROWS.unshift({
+    name:p.name,
+    desc:(p.desc||'').trim(),
+    s:p.active===false?'draft':'scheduled',
+    updated:p.updated||'—',
+    module:p.module||'cleaner',
+    ptype:p.ptype||'Inactive Account Cleanup',
+    scheduled:p.scheduled||'—',
+    active:p.active!==false,
+    destructive:!!p.destructive,
+    _new:p.name===newFlash   // only the policy just created gets the "New" badge/highlight
+  });
+});
+
+/* header rows */
+$('#hLabel').innerHTML=COLS.map(c=>
+  `<th><div class="th-in"><span>${c.label}</span>${c.sort?`<button class="sort" aria-label="Sort by ${c.label}">${SORT}</button>`:''}</div></th>`
+).join('');
+$('#hSearch').innerHTML=COLS.map(c=>
+  c.search?`<th><span class="search"><span class="mag">${MAG}</span><input placeholder="" aria-label="Search ${c.label}"/></span></th>`
+          :`<th><span class="search empty"></span></th>`
+).join('');
+
+/* body rows */
+function statusCell(key,i){
+  const p=ST[key];
+  const d=i*20;
+  const right=p.clock
+    ? `<span class="clock">${CLOCK}</span>`
+    : `<span class="pm-status__pct" data-pct="${p.pct}" data-delay="${d}">0%</span>`;
+  return `<div class="pm-status ${p.cls}">
+    <div class="pm-status__top"><span class="pm-status__label">${p.label}</span>${right}</div>
+    <div class="pm-bar"><span class="pm-fill" style="--w:${p.pct}%;--d:${d}ms"></span></div>
+  </div>`;
+}
+$('#pmBody').innerHTML=ROWS.map((r,i)=>`<tr data-mod="${r.module||'cleaner'}"${r._new?' class="pm-row--new"':''}>
+  <td class="c-name" data-label="Policy"><div class="c-name__in"><span class="c-name__t" title="${esc(r.name)}">${esc(r.name)}</span>${r._new?'<span class="pm-new">New</span>':''}</div></td>
+  <td data-label="Description" class="${r.desc?'c-desc':'c-muted'}"${r.desc?` title="${esc(r.desc)}"`:''}>${r.desc?esc(r.desc):'No description'}</td>
+  <td data-label="Status">${statusCell(r.s,i)}</td>
+  <td data-label="Last updated">${esc(r.updated)}</td>
+  <td data-label="Type"><div class="c-type">${(m=>`<span class="pm-mod ${m.cls}">${m.icon}<span>${m.label}</span></span>`)(MODS[r.module]||MODS.cleaner)}<span class="c-type__sub">${esc(r.ptype)}</span></div></td>
+  <td data-label="Next run">${esc(r.scheduled)}</td>
+  <td data-label="Active"><button class="pm-toggle${r.active?' on':''}" role="switch" aria-checked="${r.active}" data-row="${i}" aria-label="Toggle policy ${esc(r.name)}"></button></td>
+  <td data-label="Actions"><button class="pm-kebab" data-row="${i}" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for ${esc(r.name)}">${KEBAB}</button></td>
+</tr>`).join('');
+
+/* the newly-created row's highlight + green stroke + "New" badge revert to a normal row after 3s */
+(function settleNewRow(){
+  const row=document.querySelector('#pmBody .pm-row--new'); if(!row) return;
+  setTimeout(()=>{
+    row.classList.add('pm-row--settle');
+    requestAnimationFrame(()=>{
+      row.classList.remove('pm-row--new');
+      const badge=row.querySelector('.pm-new');
+      if(badge){ badge.classList.add('pm-new--out'); setTimeout(()=>badge.remove(),320); }
+    });
+  },3000);
+})();
+
+/* module filter — segmented tabs show/hide rows by data-mod */
+(function moduleFilter(){
+  const bar=$('#pmFilter'); if(!bar) return;
+  const rows=[...document.querySelectorAll('#pmBody tr')];
+  const counts={all:rows.length,cleaner:0,permission:0};
+  rows.forEach(r=>{ const m=r.dataset.mod==='permission'?'permission':'cleaner'; counts[m]++; });
+  bar.querySelectorAll('.fcount').forEach(el=>{ el.textContent=counts[el.dataset.count]??0; });
+  function apply(mod){
+    rows.forEach(r=>{ const m=r.dataset.mod==='permission'?'permission':'cleaner'; r.style.display=(mod==='all'||m===mod)?'':'none'; });
+    bar.querySelectorAll('.pm-filter__tab').forEach(t=>{ const on=t.dataset.mod===mod; t.classList.toggle('is-on',on); t.setAttribute('aria-selected',on); });
+  }
+  bar.addEventListener('click',e=>{ const t=e.target.closest('.pm-filter__tab'); if(t) apply(t.dataset.mod); });
+})();
+
+/* count the % up in sync with the bar fill (same delay + easeOutCubic) */
+(function animatePct(){
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const ease=t=>1-Math.pow(1-t,3), dur=240;
+  document.querySelectorAll('#pmBody .pm-status__pct').forEach(elp=>{
+    const target=+elp.dataset.pct||0, delay=+elp.dataset.delay||0;
+    if(reduce){elp.textContent=target+'%';return;}
+    const t0=performance.now()+delay;
+    (function tick(now){
+      if(now<t0)return requestAnimationFrame(tick);
+      const t=Math.min(1,(now-t0)/dur);
+      elp.textContent=Math.round(ease(t)*target)+'%';
+      if(t<1)requestAnimationFrame(tick);
+    })(performance.now());
+  });
+})();
+
+/* interactions */
+/* Create Policy → hover menu with two policy types */
+const CP_SHIELD='<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.3" r="1.3" fill="currentColor"/></svg>';
+const CP_CLEAN='<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M18.3 14.3l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+const CP_ITEMS=[
+  {label:'Permission', icon:CP_SHIELD},
+  {label:'AD Cleaner', icon:CP_CLEAN}
+];
+const createBtn=$('#createBtn');
+const cpMenu=document.createElement('div');
+cpMenu.className='cp-menu';cpMenu.setAttribute('role','menu');
+cpMenu.innerHTML=`<div class="cp-head">Choose policy type</div>`
+  +CP_ITEMS.map(it=>`<button type="button" class="cp-item" role="menuitem" data-label="${it.label}"><span class="cp-ico">${it.icon}</span><span>${it.label}</span></button>`).join('');
+document.body.appendChild(cpMenu);
+let cpTimer=null;
+function positionCP(){const b=createBtn.getBoundingClientRect(),w=cpMenu.offsetWidth;
+  cpMenu.style.left=Math.max(12,Math.min(b.right-w,innerWidth-w-12))+'px';
+  cpMenu.style.top=(b.bottom+8)+'px';}
+function openCP(){clearTimeout(cpTimer);cpMenu.classList.add('show');positionCP();createBtn.setAttribute('aria-expanded','true');}
+function closeCP(){cpMenu.classList.remove('show');createBtn.setAttribute('aria-expanded','false');}
+function scheduleCloseCP(){clearTimeout(cpTimer);cpTimer=setTimeout(closeCP,180);}
+createBtn.setAttribute('aria-haspopup','true');createBtn.setAttribute('aria-expanded','false');
+createBtn.addEventListener('mouseenter',openCP);
+createBtn.addEventListener('mouseleave',scheduleCloseCP);
+createBtn.addEventListener('click',event=>{
+  if(cpMenu.classList.contains('show')) closeCP();
+  else{
+    openCP();
+    if(event.detail===0) cpMenu.querySelector('button')?.focus();
+  }
+});
+cpMenu.addEventListener('mouseenter',()=>clearTimeout(cpTimer));
+cpMenu.addEventListener('mouseleave',scheduleCloseCP);
+const CP_LINK={'AD Cleaner':'create-ad-cleaner.html'};
+cpMenu.addEventListener('click',e=>{const it=e.target.closest('.cp-item');if(it){const l=it.dataset.label;if(CP_LINK[l]){location.href=CP_LINK[l];}else{closeCP();toast(l);}}});
+document.addEventListener('click',e=>{if(!createBtn.contains(e.target)&&!cpMenu.contains(e.target))closeCP();});
+cpMenu.addEventListener('keydown',e=>{
+  const items=[...cpMenu.querySelectorAll('button')],index=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();items[(index+1+items.length)%items.length]?.focus();}
+  if(e.key==='ArrowUp'){e.preventDefault();items[(index-1+items.length)%items.length]?.focus();}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cpMenu.classList.contains('show')){closeCP();createBtn.focus();}});
+window.addEventListener('scroll',()=>{if(cpMenu.classList.contains('show'))positionCP();},true);
+window.addEventListener('resize',()=>{if(cpMenu.classList.contains('show'))positionCP();});
+function persistCreatedPolicy(row){
+  if(!row?._new) return;
+  try{
+    const list=JSON.parse(localStorage.getItem('lepide.adCleaner.policies')||'[]');
+    const policy=list.find(item=>item.name===row.name);
+    if(policy){ policy.active=row.active; localStorage.setItem('lepide.adCleaner.policies',JSON.stringify(list)); }
+  }catch(error){}
+}
+function updateRowState(index,on,toggle){
+  const row=ROWS[index]; if(!row) return;
+  row.active=on;
+  row.s=on?'scheduled':'draft';
+  toggle.classList.toggle('on',on);
+  toggle.setAttribute('aria-checked',String(on));
+  const statusCellElement=toggle.closest('tr')?.querySelector('td[data-label="Status"]');
+  if(statusCellElement) statusCellElement.innerHTML=statusCell(row.s,index);
+  persistCreatedPolicy(row);
+  toast(`${row.name}: ${on?'active':'inactive'}`);
+}
+function requestRowState(index,on,toggle){
+  const row=ROWS[index]; if(!row) return;
+  if(on&&row.destructive){
+    openConfirm({
+      title:`Activate “${row.name}”?`,
+      body:'This policy includes permanent account deletion. Accounts are deleted only after the configured threshold is reached, but the action cannot be undone.',
+      confirmLabel:'Activate policy',
+      acknowledgement:'I understand that this policy can permanently delete accounts.',
+      onConfirm:()=>updateRowState(index,true,toggle),
+      returnFocus:toggle
+    });
+    return;
+  }
+  updateRowState(index,on,toggle);
+}
+$('#pmBody').addEventListener('click',e=>{
+  const tg=e.target.closest('.pm-toggle');
+  if(tg){requestRowState(+tg.dataset.row,tg.getAttribute('aria-checked')!=='true',tg);return;}
+  const kb=e.target.closest('.pm-kebab');
+  if(kb){e.stopPropagation();const idx=+kb.dataset.row;
+    if(rowMenu.classList.contains('show')&&rowMenuTarget===idx) closeRowMenu();
+    else{openRowMenu(kb,idx);if(e.detail===0)rowMenu.querySelector('button')?.focus();}
+  }
+});
+
+/* row action (kebab) menu */
+const RI={
+  power:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 3v8M7.1 5.8A8 8 0 1 0 16.9 5.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7M6.5 7l.9 12a2 2 0 0 0 2 1.9h5.2a2 2 0 0 0 2-1.9l.9-12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  defaultPolicy:'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M9 4v16" stroke="currentColor" stroke-width="1.6"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="none"><path d="M7 5.2v13.6a1 1 0 0 0 1.5.87l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 7 5.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 20h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  report:'<svg viewBox="0 0 24 24" fill="none"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  restore:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 5v5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 10a8 8 0 1 1-.4 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+const rowMenu=document.createElement('div');rowMenu.className='row-menu';rowMenu.setAttribute('role','menu');
+document.body.appendChild(rowMenu);
+let rowMenuTarget=null;
+function openRowMenu(anchor,idx){
+  const row=ROWS[idx];
+  const actions = row.module==='permission'
+    ? [ {action:'default',label:'Default Policy',icon:RI.defaultPolicy},
+        {action:'execute',label:'Execute Policy',icon:RI.play},
+        {action:'delete', label:'Remove',        icon:RI.trash},
+        {action:'edit',   label:'Edit',          icon:RI.edit},
+        {action:'report', label:'Report',        icon:RI.report, submenu:true},
+        {action:'restore',label:'Restore',       icon:RI.restore} ]
+    : [ {action:'delete',label:'Delete policy',icon:RI.trash} ];
+  rowMenu.innerHTML=actions.map(item=>`<button type="button" role="menuitem" class="${item.primary?'primary':''}" data-action="${item.action}"><span class="rico">${item.icon}</span><span>${item.label}</span>${item.submenu?`<span class="rchev">${RI.chev}</span>`:''}</button>`).join('');
+  rowMenuTarget=idx;rowMenu.classList.add('show');
+  anchor.setAttribute('aria-expanded','true');
+  const r=anchor.getBoundingClientRect(),w=rowMenu.offsetWidth,h=rowMenu.offsetHeight;
+  rowMenu.style.left=Math.max(12,Math.min(r.right-w,innerWidth-w-12))+'px';
+  let top=r.bottom+4; if(top+h>innerHeight-12) top=r.top-h-4;
+  rowMenu.style.top=Math.max(12,top)+'px';
+}
+function closeRowMenu(){
+  if(rowMenuTarget!==null) document.querySelector(`.pm-kebab[data-row="${rowMenuTarget}"]`)?.setAttribute('aria-expanded','false');
+  rowMenu.classList.remove('show');rowMenuTarget=null;
+}
+function removePolicy(index){
+  const row=ROWS[index]; if(!row) return;
+  if(row._new){
+    try{
+      const list=JSON.parse(localStorage.getItem('lepide.adCleaner.policies')||'[]');
+      localStorage.setItem('lepide.adCleaner.policies',JSON.stringify(list.filter(item=>item.name!==row.name)));
+    }catch(error){}
+  }else{
+    try{
+      const deleted=new Set(JSON.parse(localStorage.getItem('lepide.deletedPolicies')||'[]'));
+      deleted.add(row.name);
+      localStorage.setItem('lepide.deletedPolicies',JSON.stringify([...deleted]));
+    }catch(error){}
+  }
+  document.querySelector(`.pm-kebab[data-row="${index}"]`)?.closest('tr')?.remove();
+  ROWS.splice(index,1);
+  document.querySelectorAll('#pmBody .pm-toggle,#pmBody .pm-kebab').forEach(control=>{
+    const current=+control.dataset.row;
+    if(current>index)control.dataset.row=String(current-1);
+  });
+  const total=$('.pm-foot .total'); if(total) total.textContent='Total records: '+ROWS.length;
+  toast(`Policy “${row.name}” deleted`);
+}
+rowMenu.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-action]'); if(!button)return;
+  const index=rowMenuTarget,row=ROWS[index],toggle=document.querySelector(`.pm-toggle[data-row="${index}"]`);
+  closeRowMenu();
+  if(!row||!toggle)return;
+  if(button.dataset.action==='toggle'){requestRowState(index,!row.active,toggle);return;}
+  const DEMO_ACT={
+    default:`“${row.name}” set as the default policy`,
+    execute:`Executing “${row.name}”…`,
+    edit:`Opening “${row.name}” for editing…`,
+    report:`Generating report for “${row.name}”…`,
+    restore:`“${row.name}” restored`
+  };
+  if(DEMO_ACT[button.dataset.action]){ toast(DEMO_ACT[button.dataset.action]); return; }
+  if(button.dataset.action==='delete'){
+    openConfirm({
+      title:`Delete “${row.name}”?`,
+      body:'This removes the policy configuration. It does not change any Active Directory accounts.',
+      confirmLabel:'Delete policy',
+      danger:true,
+      onConfirm:()=>removePolicy(index),
+      returnFocus:document.querySelector(`.pm-kebab[data-row="${index}"]`)
+    });
+  }
+});
+document.addEventListener('click',e=>{if(!rowMenu.contains(e.target)&&!e.target.closest('.pm-kebab'))closeRowMenu();});
+rowMenu.addEventListener('keydown',e=>{
+  const items=[...rowMenu.querySelectorAll('button')],index=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();items[(index+1+items.length)%items.length]?.focus();}
+  if(e.key==='ArrowUp'){e.preventDefault();items[(index-1+items.length)%items.length]?.focus();}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rowMenu.classList.contains('show')){const target=document.querySelector(`.pm-kebab[data-row="${rowMenuTarget}"]`);closeRowMenu();target?.focus();}});
+window.addEventListener('scroll',()=>{if(rowMenu.classList.contains('show'))closeRowMenu();},true);
+document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>toast(b.textContent.trim()+' page'));
+
+const totalEl=$('.pm-foot .total');
+if(totalEl) totalEl.textContent='Total records: '+ROWS.length;
+try{
+  const flash=sessionStorage.getItem('lepide.newPolicy');
+  const receipt=JSON.parse(sessionStorage.getItem('lepide.newPolicyReceipt')||'null');
+  if(flash) sessionStorage.removeItem('lepide.newPolicy');
+  if(receipt){
+    sessionStorage.removeItem('lepide.newPolicyReceipt');
+    // policies are created active immediately — no inactive receipt/prompt
+    setTimeout(()=>toast(`Policy “${receipt.name}” created and activated`),200);
+  }
+}catch(error){}
+</script>
+<script src="lepidus-form-controls.js?v=20260726-5"></script>
+<script src="lepidus-product-polish.js?v=20260726-1"></script>
+</body>
+</html>

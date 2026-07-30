@@ -1,0 +1,132 @@
+:root {
+  --lp-motion-fast: 120ms;
+  --lp-motion-control: 180ms;
+  --lp-motion-data: 240ms;
+  --lp-ease: cubic-bezier(.23, 1, .32, 1);
+  --lp-focus: #2e98d4;
+  --lp-text-primary: #1e2432;
+  --lp-text-secondary: #4b5568;
+  --lp-text-muted: #687386;
+  --lp-border: #d9dfeb;
+  --lp-surface: #fdfdff;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--lp-text-secondary);
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+[role="button"],
+[role="switch"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+.btn,
+[role="button"],
+[role="switch"] {
+  transition:
+    transform var(--lp-motion-fast) var(--lp-ease),
+    background-color var(--lp-motion-control) ease,
+    border-color var(--lp-motion-control) ease,
+    color var(--lp-motion-control) ease,
+    box-shadow var(--lp-motion-control) ease,
+    opacity var(--lp-motion-control) ease;
+}
+
+button:active:not(:disabled),
+.btn:active:not(:disabled),
+[role="button"]:active,
+[role="switch"]:active {
+  transform: scale(.97);
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--lp-focus) 62%, transparent) !important;
+  outline-offset: 2px !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--lp-text-muted) !important;
+  opacity: 1;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 12px;
+  transform: translateY(-160%);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #1c4599;
+  color: #fdfdff;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+  transition: transform var(--lp-motion-control) var(--lp-ease);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.toast {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  max-width: min(440px, calc(100vw - 32px));
+  line-height: 1.35;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:hover:not(:disabled),
+  .btn:hover:not(:disabled),
+  [role="button"]:hover {
+    will-change: transform;
+  }
+}
+
+@media (pointer: coarse) {
+  button,
+  .btn,
+  [role="button"],
+  [role="switch"] {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

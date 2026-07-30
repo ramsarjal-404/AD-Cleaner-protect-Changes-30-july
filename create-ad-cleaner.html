@@ -1,0 +1,1861 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Create Policy — AD Cleaner — Lepide Protect</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap');
+:root{
+  --navy:#1C4599; --navy-600:#183A81; --navy-700:#0A1959; --sec:#C6D8FF; --light:#E4EDFF; --accent:#2996D3;
+  --bg:#F5F7FD; --card:#FFFFFF; --line:#EAEDF6; --line-2:#E1E6F0;
+  --ink:#1E2432; --tp:#364765; --ts:#555766; --muted:#626C7F; --muted-2:#8A93A6;
+  --disabled-bg:#C6C6C6; --disabled-fg:#727171;
+  --green:#2E7D32; --green-bg:#E7F7EF; --amber:#BF360C; --amber-bg:#FFF4E0; --orange:#C96A18; --orange-bg:#FFEDE0; --red:#C62828; --red-bg:#FDE7E7;
+  --mono:'SFMono-Regular',ui-monospace,Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(16,32,71,.04), 0 10px 30px rgba(16,32,71,.07);
+  --shadow-rail:0 12px 34px rgba(16,32,71,.16);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Open Sans',system-ui,sans-serif;background:var(--bg);color:var(--tp);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{text-decoration:none;color:inherit}
+input,select{font-family:inherit}
+:focus-visible{outline:3px solid rgba(46,152,212,.55);outline-offset:2px;border-radius:8px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#d5dbe8;border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+
+/* ---------- shell ---------- */
+.page{min-height:100vh;display:flex;flex-direction:column}
+.wrap{flex:1;width:100%;max-width:1340px;margin:0 auto;padding:30px 40px 0;display:grid;grid-template-columns:92px 1fr;gap:28px;min-height:0}
+
+/* ---------- pill rail stepper ---------- */
+.rail-col{position:relative;min-width:0}
+.rail{position:sticky;top:30px;width:80px;margin:0 auto;background:linear-gradient(180deg,var(--navy),var(--navy-600));border-radius:40px;box-shadow:var(--shadow-rail);padding:16px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.rstep{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 6px;cursor:pointer;color:#AFC0E6}
+.rstep__ico{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:transparent;transition:.16s}
+.rstep__ico svg{width:21px;height:21px;stroke:#C7D5F2}
+.rstep__lbl{font-size:12px;font-weight:600;line-height:1.35;text-align:center;color:#D5DFF5;max-width:76px;transition:color 140ms ease}
+.rstep__num{position:absolute;top:-2px;right:6px;width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.16);color:#dCe6ff;font-size:10px;font-weight:700;display:grid;place-items:center}
+/* states */
+@media (hover:hover) and (pointer:fine){.rstep:hover:not(:disabled):not(.active) .rstep__ico svg{stroke:#fff}}
+.rstep:disabled{cursor:not-allowed;opacity:.48}
+.rstep.active .rstep__ico{background:#11337A;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.rstep.active .rstep__ico svg{stroke:#fff}
+.rstep.active .rstep__lbl{color:#fff;font-weight:600}
+.rstep.active .rstep__ico::before{content:"";position:absolute;inset:-5px;border:2px dashed rgba(255,255,255,.55);border-radius:50%}
+.rstep.done .rstep__ico{background:transparent}
+.rstep.done .rstep__ico svg{stroke:#EAF1FF}
+.rstep.done .rstep__num{background:var(--green);color:#fff}
+
+/* ---------- main ---------- */
+.main{min-width:0;display:flex;flex-direction:column}
+.head h1{margin:0;font-size:26px;font-weight:700;color:var(--navy);letter-spacing:-.2px}
+.crumb{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;font-weight:600}
+.crumb a{color:var(--navy);opacity:.85}.crumb a:hover{opacity:1;text-decoration:underline}
+.crumb .sep{color:var(--muted-2)}
+.crumb .cur{color:var(--muted)}
+
+.stage{flex:1;margin-top:22px;min-height:0}
+.panel{display:none;animation:rise .18s ease}
+.panel.show{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* per-panel step pill replaced by the top-right stepper */
+.step-h{display:none}
+
+/* header lays out title (left) + stepper (top-right) */
+.head{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.head__left{min-width:0}
+
+/* Lepidus design-system stepper (Forms/Steps) */
+.lp-steps{display:inline-flex;align-items:center;margin-left:auto;padding:6px 0;font-family:var(--font,'Open Sans',system-ui,sans-serif)}
+.lp-step{display:inline-flex;align-items:center}
+.lp-circle{box-sizing:border-box;width:24px;height:24px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.lp-circle.is-done{background:var(--green,#1caa52);color:#fff}
+.lp-circle.is-done svg{width:12px;height:10px}
+.lp-circle.is-current{border:2px solid var(--green,#1caa52);background:#fff}
+.lp-dot{width:9px;height:9px;border-radius:50%;background:var(--green,#1caa52)}
+.lp-circle.is-upcoming{border:2px solid #c7c7c7;background:#fff}
+.lp-connector{width:30px;height:2px;margin:0 5px;background:#c7c7c7}
+.lp-connector.is-done{background:var(--green,#1caa52)}
+.lp-steps-label{padding-inline-start:12px;font-size:15px;font-weight:600;color:var(--navy);white-space:nowrap}
+@media (max-width:760px){.lp-connector{width:18px;margin:0 3px}.lp-steps-label{font-size:13px}}
+.step-title{font-size:21px;font-weight:700;color:var(--tp);margin:0}
+.step-sub{font-size:14px;color:var(--tp);line-height:1.55;margin:6px 0 22px;max-width:70ch}
+.step-message{display:flex;align-items:flex-start;gap:9px;margin-top:18px;padding:12px 14px;border:1.5px solid #F0B4B0;border-radius:12px;background:#FEF6F5;color:#8C2824;font-size:13px;font-weight:600;line-height:1.45}
+.step-message[hidden]{display:none}
+.step-message.info{align-items:center;border-color:#C8D7F4;background:#F3F7FF;color:#364765}
+.step-message button{margin-left:auto;min-height:36px;padding:0 14px;border-radius:999px;background:#fff;color:var(--navy);font-size:13px;font-weight:700;border:1px solid #C8D7F4}
+
+/* card */
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:15px;box-shadow:none;padding:22px 24px;margin-bottom:18px}
+.card--pad0{padding:0;overflow:hidden}
+.card__hd{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.card__t{display:flex;align-items:center;gap:12px}
+.card__ico{display:none}
+.card__ico svg{width:20px;height:20px;stroke:var(--navy)}
+.card__t h3{margin:0;font-size:15px;font-weight:700;color:var(--navy)}
+.card__t p{margin:3px 0 0;font-size:12px;color:var(--muted);font-weight:500}
+.req{color:var(--red);font-weight:700}
+
+/* generic controls */
+.grid2{display:grid;grid-template-columns:1fr;gap:16px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px}
+/* labels sit beside their control, left-aligned */
+.field{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:start}
+.field>label{grid-column:1;grid-row:1;margin-bottom:0;padding-top:12px;max-width:160px}
+.field>:not(label){grid-column:2;min-width:0}
+.select{position:relative}
+.select select,.inp{width:100%;height:46px;padding:0 15px;border:1.5px solid var(--line-2);border-radius:25px;font-size:14px;color:var(--tp);background:#fff;transition:.14s}
+.select select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:40px;font-weight:600}
+.inp:focus,.select select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(28,69,153,.1)}
+.select .caret{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none}
+/* icon input */
+.infield{position:relative}
+.infield__ico{display:none}
+.inp--ico{padding-left:15px;font-weight:700}
+#domain.inp--ico{padding-left:14px!important}/* icon is hidden, so don't reserve its space */
+.inp--area{height:auto;min-height:84px;padding:12px 15px;line-height:1.5;font-weight:500;resize:vertical;font-family:inherit}
+.ro__note{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--muted)}
+.hint{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:12px;color:var(--muted)}
+.hint svg{width:14px;height:14px;flex:0 0 auto;color:var(--accent)}
+
+/* segmented */
+/* Lepidus pill tabs (Figma "Tabs-Style1") — secondary-blue track, primary stroke */
+.seg{display:inline-flex;align-items:center;gap:5px;padding:5px;background:var(--sec);border:1px solid var(--navy);border-radius:50px;width:auto;justify-self:start}
+.seg button{margin:0;padding:7px 18px;border:1px solid transparent;background:none;font-size:14px;line-height:19px;font-weight:600;color:var(--navy);white-space:nowrap;border-radius:50px;transition:background-color .18s ease,color .18s ease}
+.seg button:hover:not(.on){background:rgba(28,69,153,.10)}
+.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff;text-align:center}
+
+/* domain controllers */
+/* persistent policy title bar */
+.policybar{background:var(--card);border:1.5px solid var(--line);border-radius:15px;box-shadow:none;padding:14px 18px;margin-bottom:18px}
+.policybar__row{display:flex;align-items:center;gap:14px}
+.policybar__ico{display:none}
+.policybar__ico svg{width:20px;height:20px;stroke:var(--navy)}
+.policybar__field{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+.policybar__field .policybar__cap{margin-bottom:0;flex:0 0 auto;white-space:nowrap}
+.policybar__field .policybar__name{flex:1 1 auto}
+.policybar__cap{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.policybar__cap .req{color:var(--red)}
+.policybar__name{width:100%;border:none;outline:none;background:transparent;font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.2px;padding:2px 0 7px;border-bottom:1.5px solid var(--line-2);transition:border-color .15s}
+.policybar__name::placeholder{color:var(--muted-2);font-weight:600;font-size:16px}
+.policybar__name:hover{border-bottom-color:var(--muted-2)}
+.policybar__name:focus{border-bottom-color:var(--navy)}
+.policybar__name.inp--err{border-bottom-color:var(--red)}
+.policybar__add{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--navy);flex:0 0 auto;padding:9px 16px;border-radius:50px;border:1.5px solid var(--navy);background:var(--sec);transition:.14s}
+.policybar__add:hover{background:var(--navy);border-color:var(--navy);color:#fff}
+.policybar__add:hover svg{stroke:#fff}
+.policybar__add svg{width:15px;height:15px;stroke:var(--navy);transition:transform .15s}
+.policybar__add.open svg{transform:rotate(45deg)}
+.policybar__desc{margin-top:14px}
+.policybar__desc[hidden]{display:none}
+.policybar__desc{display:flex;align-items:flex-start;gap:12px}
+.policybar__desc .policybar__cap{margin-bottom:0;flex:0 0 auto;white-space:nowrap;padding-top:9px}
+.policybar__desc .inp--area{flex:1 1 auto}
+@media(max-width:640px){.policybar__desc{padding-left:0}}
+.dcbox{border:1.5px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.dc{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px}
+.dc__l{display:flex;align-items:center;gap:13px;min-width:0}
+.dc__ico{width:42px;height:42px;border-radius:12px;background:var(--light);display:grid;place-items:center;flex:0 0 auto}
+.dc__ico svg{width:20px;height:20px;stroke:var(--navy)}
+.dc__title{font-size:14px;font-weight:700;color:var(--tp)}
+.dc__sub{font-size:12px;color:var(--muted);margin-top:2px}
+.linkbtn{font-size:13px;font-weight:700;color:var(--navy);display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.linkbtn svg{width:14px;height:14px;stroke:var(--navy);transition:.18s}
+.linkbtn.open svg{transform:rotate(180deg)}
+.dc-panel{display:none;padding:16px;border-top:1.5px dashed var(--line);background:#FBFCFE}
+.dc-panel.show{display:block}
+.dc-list .dc-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.dc-list .dc-row+.dc-row{margin-top:10px}
+.dc-row .srv{font-family:var(--mono);font-size:13px;color:var(--tp);font-weight:600}
+.dc-row .tag{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);background:var(--bg);padding:4px 9px;border-radius:20px}
+.cbx:disabled{opacity:.55;cursor:default}
+
+/* add sender account */
+.control{display:flex;align-items:center;gap:10px}
+.iconbtn{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--navy);background:var(--sec);display:grid;place-items:center;color:var(--navy);flex:0 0 auto;transition:.14s}
+.iconbtn:not(:disabled):not(.iconbtn--danger):hover{background:var(--navy);border-color:var(--navy)}
+.iconbtn:not(:disabled):not(.iconbtn--danger):hover svg{stroke:#fff}
+.iconbtn svg{width:20px;height:20px;stroke:var(--navy);transition:transform .18s}
+.iconbtn.on{background:var(--navy);border-color:var(--navy)}
+.iconbtn.on svg{stroke:#fff;transform:rotate(45deg)}
+.btn--sm{height:40px;padding:0 18px;font-size:13px}
+.btn--ghost{background:transparent;border:1.5px solid var(--line-2);color:var(--ts)}
+.btn--ghost:hover{background:var(--bg)}
+
+/* configure email account modal */
+.emov{position:fixed;inset:0;background:rgba(10,20,50,.5);display:none;align-items:center;justify-content:center;z-index:80;padding:24px}
+.emov.show{display:flex;animation:emfade .18s ease}
+@keyframes emfade{from{opacity:0}to{opacity:1}}
+.emodal{width:min(940px,100%);max-height:92vh;display:flex;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 30px 80px rgba(10,20,50,.4);animation:rise .24s cubic-bezier(.2,.7,.3,1);overflow:hidden}
+.emodal__hd{position:relative;display:flex;align-items:center;justify-content:center;padding:19px 24px;border-bottom:1px solid var(--line);flex:0 0 auto;background:#fff}
+.emodal__hd h3{margin:0;font-size:18px;font-weight:700;color:var(--navy)}
+.x-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ts)}
+.x-btn:hover{background:var(--bg)}.x-btn svg{width:18px;height:18px;stroke:currentColor}
+.emodal__hd .x-btn{position:absolute;right:14px;top:50%;transform:translateY(-50%)}
+.emodal__body{padding:22px 26px;overflow:auto;background:#F7FCFF}
+.mfarow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;background:var(--bg);border-radius:14px;margin-bottom:22px}
+.mfarow__t{font-size:14px;font-weight:700;color:var(--ink)}
+.mfarow__s{font-size:12px;color:var(--muted);margin-top:2px;max-width:58ch}
+.switch{width:48px;height:27px;border-radius:50px;background:#CBD5EA;position:relative;transition:.18s;flex:0 0 auto}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch[aria-checked="true"]{background:var(--navy)}.switch[aria-checked="true"]::after{transform:translateX(21px)}
+.emgrid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.emcol{display:flex;flex-direction:column;gap:20px}
+.emsec__t{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;letter-spacing:.2px}
+.emsec .field{margin-bottom:14px}.emsec .field:last-child{margin-bottom:0}
+.emsec__toggle{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;cursor:pointer}
+.emsec__p{font-size:12px;color:var(--ts);line-height:1.5;margin:0 0 14px}
+.emchk{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--ts);cursor:pointer;margin-top:2px}
+.inp:disabled{background:var(--bg);color:var(--disabled-fg);cursor:not-allowed}
+.pw{position:relative}.pw .inp{padding-right:44px}
+.pw__eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.pw__eye:hover{background:var(--bg)}.pw__eye svg{width:18px;height:18px;stroke:var(--muted)}.pw__eye.on svg{stroke:var(--navy)}
+.emteststatus{margin-top:12px;font-size:12px;font-weight:700;min-height:16px}
+.emteststatus.ok{color:var(--green)}.emteststatus.err{color:var(--red)}.emteststatus.load{color:var(--muted)}
+.emodal__ft{display:flex;align-items:center;gap:16px;padding:16px 26px;border-top:1px solid var(--line);flex:0 0 auto;background:#fff}
+.emerr{font-size:12px;color:var(--red);font-weight:700}
+.emft__btns{display:flex;gap:10px;margin-left:auto}
+.emodal .mfa-only{display:none}
+.emodal.is-mfa .mfa-only{display:block}
+.emodal.is-mfa .smtp-only{display:none}
+@media(max-width:720px){.emgrid{grid-template-columns:1fr;gap:20px}}
+
+/* action template selector */
+#actOverlay{z-index:76}
+.iconbtn:disabled{background:var(--disabled-bg);border-color:var(--disabled-bg);color:var(--disabled-fg);cursor:not-allowed}
+.iconbtn:disabled svg{stroke:var(--disabled-fg)}
+.iconbtn:disabled:hover{background:var(--disabled-bg);border-color:var(--disabled-bg)}
+.iconbtn--danger:hover{background:var(--red-bg);border-color:var(--red)}
+.iconbtn--danger:hover svg{stroke:var(--red)}
+.actsum{margin-top:20px;padding-top:18px;border-top:1px dashed var(--line-2)}
+.actsum__hd{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--navy);letter-spacing:.2px;margin-bottom:12px}
+.actsum__hd svg{width:15px;height:15px;stroke:var(--green)}
+.act-empty{margin-top:20px;display:flex;gap:14px;align-items:center;padding:18px 20px;border:1.6px dashed var(--line-2);border-radius:14px;background:var(--bg)}
+.act-empty svg{width:30px;height:30px;stroke:var(--muted-2);flex:0 0 auto}
+.act-empty b{display:block;font-size:14px;color:var(--tp);font-weight:700;margin-bottom:3px}
+.act-empty p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.emodal__body .card{box-shadow:none;border-color:var(--line-2)}
+.emodal__body .card:last-child{margin-bottom:0}
+
+/* review and save */
+.rv-callout{display:flex;gap:12px;align-items:center;padding:15px 18px;border-radius:14px;margin-bottom:18px;font-weight:700;font-size:14px}
+.rv-callout svg{width:22px;height:22px;flex:0 0 auto}
+.rv-callout--ok{background:var(--green-bg);color:#147A3C}.rv-callout--ok svg{stroke:var(--green)}
+.rv-callout--warn{background:var(--amber-bg);color:#8A5A12}.rv-callout--warn svg{stroke:var(--amber)}
+.rv-callout small{display:block;font-weight:600;font-size:12px;opacity:.85;margin-top:2px}
+.rv-card .card__hd{margin-bottom:14px}
+.rv-edit{margin-left:auto;cursor:pointer}
+.rv-rows{display:flex;flex-direction:column}
+.rv-row{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-top:1px solid var(--line)}
+.rv-row:first-child{border-top:none;padding-top:2px}
+.rv-row__k{font-size:13px;color:var(--muted);font-weight:600;flex:0 0 auto;padding-top:2px}
+.rv-row__v{font-size:14px;color:var(--tp);font-weight:700;text-align:right;min-width:0}
+.rv-empty{color:var(--muted-2);font-weight:600;font-style:italic}
+.rv-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end;margin:0}
+.rv-steps{display:flex;flex-direction:column;gap:9px;width:100%}
+.rv-step{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--tp);font-weight:700}
+.rv-step__n{width:22px;height:22px;border-radius:50%;background:var(--light);color:var(--navy);font-size:11px;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
+.rv-step__d{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.rv-flag{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.45;background:var(--amber-bg);color:#8A5A12}
+.rv-flag svg{width:16px;height:16px;flex:0 0 auto;margin-top:1px;stroke:var(--amber)}
+.save-note{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border:1.5px solid #C8D7F4;border-radius:14px;background:#F3F7FF;color:var(--tp);margin-top:18px}
+.save-note svg{width:20px;height:20px;stroke:var(--navy);flex:0 0 auto;margin-top:1px}
+.save-note b{display:block;color:var(--navy);font-size:14px;margin-bottom:3px}
+.save-note span{display:block;font-size:12px;line-height:1.5;color:var(--ts)}
+.risk-ack{display:flex;gap:11px;align-items:flex-start;padding:16px 18px;margin-top:14px;border:1.5px solid #F0B4B0;border-radius:14px;background:#FEF6F5;color:#8C2824;cursor:pointer}
+.risk-ack input{margin-top:2px}
+.risk-ack strong{display:block;font-size:14px;margin-bottom:3px}
+.risk-ack span{display:block;font-size:12px;line-height:1.5}
+
+/* select-accounts picker modal */
+.pickmodal{width:min(560px,100%);max-height:88vh;display:flex;flex-direction:column;background:#F7FCFF;border-radius:20px;box-shadow:0 30px 80px rgba(10,20,50,.4);animation:rise .24s cubic-bezier(.2,.7,.3,1);overflow:hidden}
+.pickmodal__sub{padding:12px 24px 0;font-size:12px;color:var(--muted)}
+.pick-search{padding:14px 24px 10px}
+.pick-list{flex:1;overflow:auto;padding:0 14px 10px;min-height:220px}
+.acc-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;cursor:pointer;transition:background .12s}
+.acc-item:hover{background:#F7FAFF}
+.acc-item.sel{background:#F3F7FF}
+.acc-ico{width:32px;height:32px;border-radius:9px;background:var(--light);color:var(--navy);display:grid;place-items:center;font-size:12px;font-weight:700;flex:0 0 auto}
+.acc-name{font-size:14px;font-weight:700;color:var(--tp);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-tag{font-size:11px;font-weight:700;color:var(--muted);background:var(--bg);padding:3px 9px;border-radius:20px;flex:0 0 auto}
+.acc-empty{padding:34px;text-align:center;color:var(--muted);font-size:13px}
+.pick-count{font-size:12px;font-weight:700;color:var(--navy)}
+
+/* report template modal + columns */
+#reportBody{transition:opacity .18s}
+#reportBody.off{opacity:.42;pointer-events:none}
+.rt-name{padding:14px 24px 4px}
+.rt-colshd{padding:10px 24px 0;font-size:12px;font-weight:700;color:var(--navy);letter-spacing:.2px}
+.rt-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 24px;overflow:auto;max-height:44vh}
+.colrow{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;cursor:pointer;transition:.14s}
+.colrow:hover{border-color:var(--muted-2)}
+.colrow.on{border-color:var(--navy);background:#F3F7FF}
+.colrow span{font-size:13px;font-weight:700;color:var(--tp)}
+.rterr{min-height:16px;padding:0 24px;font-size:12px;color:var(--red);font-weight:700}
+.chip--soft{background:var(--bg);color:var(--ts)}
+@media(max-width:560px){.rt-cols{grid-template-columns:1fr}}
+
+/* recipients chip input */
+.cntpill{display:none}
+.chipbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:52px;padding:10px 12px;border:1.5px solid var(--line-2);border-radius:12px;background:#fff;transition:.14s;cursor:text}
+.chipbox:focus-within{border-color:var(--navy);box-shadow:0 0 0 3px rgba(28,69,153,.1)}
+.chipinput{flex:1;min-width:200px;height:30px;border:none;outline:none;font-size:14px;color:var(--tp);background:transparent}
+.chiperr{min-height:17px;margin-top:7px;font-size:12px;color:var(--red);font-weight:600}
+.fielderr{font-size:12px;color:var(--red);font-weight:700}
+.fielderr:not(:empty){margin-top:9px}
+.inp--err{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(228,50,43,.13)!important}
+
+/* schedule */
+.daychips{display:flex;flex-wrap:wrap;gap:8px}
+.daychip{height:40px;min-width:56px;padding:0 14px;border-radius:11px;border:1.5px solid var(--line-2);background:#fff;font-size:13px;font-weight:700;color:var(--ts);transition:.14s}
+.daychip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.daychip:hover:not(.on){border-color:var(--navy);color:var(--navy)}
+.timepick{display:flex;align-items:center;gap:10px}
+.timepick .select{width:104px}
+.tcolon{font-size:22px;font-weight:700;color:var(--muted-2);margin-top:-2px}
+.tzone{font-size:12px;color:var(--muted);font-weight:600;margin-left:6px}
+.schedbanner{display:flex;align-items:center;gap:11px;padding:15px 18px;border-radius:14px;background:var(--light);color:var(--navy);font-size:14px;font-weight:600;margin-bottom:18px}
+.schedbanner svg{width:19px;height:19px;stroke:var(--navy);flex:0 0 auto}
+.schedbanner b{font-weight:700}
+
+/* checkbox */
+.cbx{appearance:none;-webkit-appearance:none;width:19px;height:19px;border:1.7px solid var(--muted-2);border-radius:6px;position:relative;cursor:pointer;transition:.14s;flex:0 0 auto;background:#fff}
+.cbx:checked{background:var(--navy);border-color:var(--navy)}
+.cbx:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cbx.dash:checked::after{content:"";left:4px;top:8px;width:9px;height:0;border:none;border-top:2.4px solid #fff;transform:none;border-radius:2px}
+
+/* OU multiselect */
+.ou-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.search{position:relative;flex:1;min-width:220px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);stroke:var(--muted)}
+.search input{width:100%;height:44px;padding:0 14px 0 40px;border:1.5px solid var(--line-2);border-radius:12px;font-size:14px;color:var(--tp)}
+.search input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(28,69,153,.1)}
+.ou-list{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.ou-listhd{display:flex;align-items:center;gap:12px;padding:11px 16px;background:var(--bg);border-bottom:1.5px solid var(--line);font-size:12px;font-weight:700;color:var(--muted)}
+.ou-listhd .selall{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--tp)}
+.ou-listhd .count{margin-left:auto;color:var(--navy);font-weight:700}
+.ou-scroll{max-height:290px;overflow:auto}
+.ou-item{display:flex;align-items:center;gap:13px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+.ou-item:last-child{border-bottom:none}
+.ou-item:hover{background:#FAFCFF}
+.ou-item.sel{background:#F3F7FF}
+.ou-ico{width:32px;height:32px;border-radius:9px;background:var(--light);color:var(--navy);display:grid;place-items:center;flex:0 0 auto}
+.ou-ico svg{width:16px;height:16px;stroke:var(--navy)}
+.ou-meta{min-width:0}
+.ou-name{font-size:14px;font-weight:700;color:var(--tp)}
+.ou-path{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ou-empty{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips.empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 6px 0 13px;border-radius:30px;background:var(--light);color:var(--navy);font-size:12px;font-weight:700}
+.chip button{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--navy);opacity:.6}
+.chip button:hover{opacity:1;background:rgba(28,69,153,.14)}.chip svg{width:11px;height:11px;stroke:var(--navy)}
+.selrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.selrow .lab{font-size:12px;font-weight:700;color:var(--tp)}
+.clearall{font-size:12px;font-weight:700;color:var(--muted)}.clearall:hover{color:var(--red)}
+
+/* escalation ladder */
+.ladder-intro{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:var(--light);border-radius:12px;font-size:12px;color:var(--navy);font-weight:600;line-height:1.5;margin-bottom:18px}
+.ladder-intro svg{width:17px;height:17px;stroke:var(--navy);flex:0 0 auto;margin-top:1px}
+.rung{display:flex;gap:16px}
+.rung__rail{flex:0 0 44px;display:flex;flex-direction:column;align-items:center}
+.rung__dot{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto}
+.rung__dot svg{width:21px;height:21px}
+.rung__line{flex:1;width:2px;background:var(--line);margin:6px 0;min-height:12px}
+.rung:last-child .rung__line{display:none}
+.rung__card{flex:1;border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px;transition:.15s;min-width:0}
+.rung.off .rung__card{opacity:.6;background:var(--bg)}
+.rung.destructive .rung__card{border-color:#F3B9B6;background:#FEF6F5}
+.rung.destructive.off .rung__card{background:var(--bg);border-color:var(--line)}
+.rung__top{display:flex;align-items:center;gap:12px}
+.rung__name{font-size:15px;font-weight:700;color:var(--navy);flex:1;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tag-danger{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:28px;background:var(--red-bg);color:var(--red);font-size:11px;font-weight:700}
+.tag-danger svg{width:11px;height:11px;stroke:var(--red)}
+.rung__desc{font-size:12px;color:var(--muted);margin-top:5px}
+.rung__ctl{display:flex;align-items:center;gap:20px;margin-top:14px;flex-wrap:wrap}
+.after{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ts);font-weight:600}
+.dayinp{width:74px;height:40px;text-align:center;border:1.5px solid var(--line-2);border-radius:10px;font-size:14px;font-weight:700;color:var(--tp)}
+.dayinp:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(28,69,153,.1)}
+.dayinp:disabled{background:var(--bg);color:var(--disabled-fg)}
+.notify{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--ts);cursor:pointer}
+.moveou{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line-2)}
+.moveou label{display:block;font-size:12px;font-weight:700;color:var(--tp);margin-bottom:7px}
+.rung__warn{display:flex;gap:9px;align-items:flex-start;margin-top:14px;padding:11px 13px;background:var(--red-bg);border-radius:10px;font-size:12px;color:#9A2A24;font-weight:600;line-height:1.45}
+.rung__warn svg{width:15px;height:15px;flex:0 0 auto;stroke:var(--red);margin-top:1px}
+.chip--lock{background:var(--bg);color:var(--ts);padding-right:12px}
+.chip--lock svg{width:12px;height:12px;stroke:var(--muted);margin-left:3px}
+
+/* placeholder panels */
+.ph{display:grid;place-items:center;text-align:center;padding:70px 20px;border:1.6px dashed var(--line-2);border-radius:18px;background:#fff;color:var(--muted)}
+.ph svg{width:40px;height:40px;stroke:var(--muted-2);margin-bottom:14px}
+.ph h3{margin:0 0 6px;font-size:16px;color:var(--tp);font-weight:700}
+.ph p{margin:0;font-size:13px;max-width:44ch;line-height:1.5}
+
+/* footer */
+.foot{position:sticky;bottom:0;margin-top:26px;background:linear-gradient(180deg,rgba(245,247,253,0),var(--bg) 34%);padding:16px 40px 22px}
+.foot__in{max-width:1340px;margin:0 auto;padding-left:146px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.foot__meta{display:none}
+.foot__meta b{color:var(--navy)}
+.draft-state{display:inline-flex;align-items:center;gap:6px;color:#526078}
+.draft-state::before{content:"";width:7px;height:7px;border-radius:50%;background:#B7BECC;transition:background-color 180ms ease,transform 180ms ease}
+.draft-state.saving::before{background:var(--amber);transform:scale(1.25)}
+.draft-state.saved::before{background:var(--green)}
+.scope-meta{padding-left:10px;border-left:1px solid var(--line-2)}
+.btns{display:flex;gap:12px;margin-left:auto}
+.btn{height:46px;padding:0 26px;border-radius:50px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:9px;transition:.16s}
+.btn:active{transform:scale(.98)}.btn svg{width:16px;height:16px}
+.btn--primary{background:var(--navy);color:#fff;box-shadow:0 6px 16px rgba(28,69,153,.24)}
+.btn--primary:hover{background:var(--navy-600)}
+.btn--sec{background:var(--sec);color:var(--navy);border:1.5px solid var(--navy)}.btn--sec:hover{background:#B3CCFF}
+.btn[disabled]{background:var(--disabled-bg);color:var(--disabled-fg);border-color:var(--disabled-bg);pointer-events:none;box-shadow:none}
+
+@media(max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:18px;padding:22px 18px 0}
+  .rail{flex-direction:row;width:100%;max-width:100%;border-radius:22px;overflow:auto;justify-content:flex-start;overscroll-behavior-inline:contain}
+  .rstep{min-width:88px}
+  .foot__in{padding-left:0}.grid2{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .wrap{padding-inline:14px}
+  .head h1{font-size:22px;line-height:28px}
+  .policybar__row,.card__hd{align-items:flex-start}
+  .policybar__row{display:grid;grid-template-columns:minmax(0,1fr)}
+  .policybar__field{grid-column:1;min-width:0}
+  .policybar__add{grid-column:1;margin-left:0;justify-self:start}
+  .card{padding:18px;border-radius:14px}
+  .foot{padding:12px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  .foot__in{align-items:flex-end}
+  .foot__meta{font-size:12px}
+  .scope-meta{display:none}
+  .btns{margin-left:auto}
+  .btn{height:44px;padding-inline:18px}
+}
+</style>
+<link rel="stylesheet" href="lepidus-form-controls.css?v=20260729-9">
+<link rel="stylesheet" href="lepidus-product-polish.css?v=20260726-1">
+</head>
+<body>
+<div class="page">
+  <div class="wrap">
+    <!-- ===== pill rail ===== -->
+    <div class="rail-col">
+      <nav class="rail" id="rail" aria-label="Policy steps">
+        <button class="rstep active" type="button" data-step="0" aria-current="step">
+          <span class="rstep__ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>
+          </span><span class="rstep__lbl">Scope</span>
+        </button>
+        <button class="rstep" type="button" data-step="1" disabled>
+          <span class="rstep__ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          </span><span class="rstep__lbl">Automation</span>
+        </button>
+        <button class="rstep" type="button" data-step="2" disabled>
+          <span class="rstep__ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          </span><span class="rstep__lbl">Notifications</span>
+        </button>
+        <button class="rstep" type="button" data-step="3" disabled>
+          <span class="rstep__ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M12 13v3l2 1"/></svg>
+          </span><span class="rstep__lbl">Schedule &amp; Reports</span>
+        </button>
+        <button class="rstep" type="button" data-step="4" disabled>
+          <span class="rstep__ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </span><span class="rstep__lbl">Review</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ===== main ===== -->
+    <main class="main">
+      <div class="head">
+        <div class="head__left">
+          <h1>Create Policy — AD Cleaner</h1>
+          <nav class="crumb" aria-label="Breadcrumb"><a href="dashboard.html">Dashboard</a><span class="sep">/</span><a href="policy-management.html">Policy Management</a><span class="sep">/</span><span class="cur">New Policy</span></nav>
+        </div>
+        <div class="lp-steps" id="wizardSteps" role="progressbar" aria-label="Steps" aria-valuemin="1" aria-valuemax="5"></div>
+      </div>
+      <div class="step-message" id="stepMessage" role="alert" hidden></div>
+
+      <div class="stage">
+        <!-- ============ STEP 1 · SCOPE ============ -->
+        <section class="panel show" data-panel="0">
+          <div class="step-h"><span class="pill">Step 1 of 5</span></div>
+          <h2 class="step-title">Scope &amp; targeting</h2>
+          <p class="step-sub">Choose where the AD Cleaner looks for inactive accounts and which accounts it should evaluate. Nothing is changed here — this only defines what gets scanned.</p>
+
+          <!-- Policy details -->
+          <div class="policybar">
+            <div class="policybar__row">
+              <span class="policybar__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 12h6M9 16h4"/></svg></span>
+              <div class="policybar__field">
+                <label class="policybar__cap" for="policyName">Policy name <span class="req">*</span></label>
+                <input class="policybar__name" id="policyName" placeholder="e.g. Inactive account cleanup" autocomplete="off">
+              </div>
+              <button class="policybar__add" id="descToggle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> <span class="dt-label">Add description</span></button>
+            </div>
+            <div class="fielderr" id="policyNameErr"></div>
+            <div class="policybar__desc" id="descWrap" hidden>
+              <label class="policybar__cap">Description</label>
+              <textarea class="inp inp--area" id="policyDesc" rows="2" placeholder="Optional — what this policy does, who owns it, or notes for your team."></textarea>
+            </div>
+          </div>
+
+          <!-- Domain + DCs -->
+          <div class="card">
+            <div class="card__hd">
+              <div class="card__t">
+                <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v6l9 4 9-4V7"/></svg></span>
+                <div><h3>Domain &amp; controllers</h3><p>The Active Directory forest and the servers to query</p></div>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:18px">
+              <label>Domain <span class="req">*</span></label>
+              <div class="infield" style="max-width:440px">
+                <svg class="infield__ico" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v6l9 4 9-4V7"/></svg>
+                <input class="inp inp--ico" id="domain" value="LPDE4.local" placeholder="e.g. company.local" autocomplete="off">
+              </div>
+              <div class="ro__note">Type the FQDN, or pick a connected domain from Domain Properties</div>
+              <div class="fielderr" id="domErr"></div>
+            </div>
+
+            <div class="dcbox">
+              <div class="dc">
+                <div class="dc__l">
+                  <span class="dc__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+                  <div>
+                    <div class="dc__title">Domain controllers</div>
+                    <div class="dc__sub" id="dcSummary">All controllers · 1 found</div>
+                  </div>
+                </div>
+                <button class="linkbtn" id="dcToggle" type="button">Choose <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+              </div>
+              <div class="dc-panel" id="dcPanel">
+                <div class="field" style="max-width:280px;margin-bottom:14px">
+                  <label>Include</label>
+                  <div class="select">
+                    <select id="dcInclude"><option value="all">All domain controllers</option><option value="selected">Selected only</option></select>
+                    <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                  </div>
+                </div>
+                <div class="dc-list" id="dcList">
+                  <label class="dc-row"><input type="checkbox" class="cbx" checked disabled><span class="srv">DCONE.LPDE4.local</span><span class="tag">Primary DC</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- OUs -->
+          <div class="card">
+            <div class="card__hd">
+              <div class="card__t">
+                <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+                <div><h3>Organizational units</h3><p>Optional: narrow the policy to specific OUs</p></div>
+              </div>
+            </div>
+            <div class="dcbox">
+              <div class="dc">
+                <div class="dc__l">
+                  <span class="dc__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+                  <div>
+                    <div class="dc__title">Organizational units</div>
+                    <div class="dc__sub" id="ouCount">0 of 17 selected</div>
+                  </div>
+                </div>
+                <button class="linkbtn" id="ouToggle" type="button">Choose <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+              </div>
+              <div class="dc-panel" id="ouPanel">
+                <div class="ou-top">
+                  <div class="search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input id="ouSearch" placeholder="Search OU name or path…" autocomplete="off">
+                  </div>
+                </div>
+                <div class="ou-list">
+                  <div class="ou-listhd">
+                    <label class="selall"><input type="checkbox" class="cbx dash" id="ouAll"> Select all</label>
+                  </div>
+                  <div class="ou-scroll" id="ouScroll"></div>
+                </div>
+                <div class="fielderr" id="ouErr"></div>
+                <div class="selrow" id="selRow">
+                  <span class="lab">Selected OUs</span>
+                  <button class="clearall" id="ouClear" type="button">Clear all</button>
+                </div>
+                <div class="chips" id="ouChips"></div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ============ placeholders 2–6 ============ -->
+        <section class="panel" data-panel="3">
+          <div class="step-h"><span class="pill">Step 4 of 5</span></div>
+          <h2 class="step-title">Schedule &amp; Reports</h2>
+          <p class="step-sub">Choose when the AD Cleaner runs its scan. Reports, notifications and any cleanup actions are all performed at this scheduled time.</p>
+
+          <div class="card">
+            <div class="card__hd">
+              <div class="card__t">
+                <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M12 13v3l2 1"/></svg></span>
+                <div><h3>Run schedule</h3><p>How often the policy runs, and at what time</p></div>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:0">
+              <label>Time <span class="req">*</span></label>
+              <div class="timepick">
+                <div class="select"><select id="hh"></select><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+                <span class="tcolon">:</span>
+                <div class="select"><select id="mm"></select><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+                <span class="tzone">24-hour · server time</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="schedbanner"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l3.5 2"/></svg> <span id="schedSummary">Runs <b>every day</b> at <b>13:30</b>.</span></div>
+
+          <div class="card">
+            <div class="card__hd">
+              <div class="card__t">
+                <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+                <div><h3>Daily inactive-account report</h3><p>Emails a list of accounts that have crossed the inactivity threshold</p></div>
+              </div>
+              <button class="switch" id="reportToggle" role="switch" aria-checked="true" aria-label="Send daily report"></button>
+            </div>
+
+            <div id="reportBody">
+              <div class="grid2" style="margin-bottom:18px">
+                <div class="field" style="margin:0">
+                  <label>Report accounts inactive for</label>
+                  <div class="after"><input class="dayinp" id="repDays" type="number" value="20" min="1"> days or more</div>
+                </div>
+                <div class="field" style="margin:0">
+                  <label>Account status</label>
+                  <div class="seg" id="segRepStatus">
+                    <button data-v="all">All</button>
+                    <button data-v="enabled" class="on">Enabled only</button>
+                    <button data-v="disabled">Disabled only</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field" style="margin-bottom:18px">
+                <label>Report template</label>
+                <div class="control" style="max-width:560px;gap:10px">
+                  <div class="select" style="flex:1"><select id="rtSelect"><option>Default Email Template 1</option></select><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+                  <button class="iconbtn" id="rtNew" type="button" title="New template" aria-label="New template"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+                  <button class="iconbtn" id="rtEdit" type="button" title="Edit columns" aria-label="Edit columns"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+                </div>
+              </div>
+
+              <div class="field" style="margin:0">
+                <label>Columns in each email <span id="colCount" class="cntpill">9</span></label>
+                <div class="chips" id="colPreview"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="panel" data-panel="2">
+          <div class="step-h"><span class="pill">Step 3 of 5</span></div>
+          <h2 class="step-title">Notifications</h2>
+          <p class="step-sub">Choose which account alerts are sent from, and who receives the inactive-account reports and notifications.</p>
+
+          <div class="card">
+            <div class="card__hd">
+              <div class="card__t">
+                <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>
+                <div><h3>Sender account</h3><p>The email account alerts are sent from</p></div>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>Send from <span class="req">*</span></label>
+              <div class="control" style="max-width:520px;gap:10px">
+                <div class="select" style="flex:1">
+                  <select id="sender">
+                    <option value="MFACONFIGURATION">MFA Configuration</option>
+                    <option value="noreply@lpde4.local">noreply@lpde4.local</option>
+                    <option value="alerts@lpde4.local">alerts@lpde4.local</option>
+                  </select>
+                  <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                </div>
+                <button class="iconbtn" id="addSender" type="button" title="Add sender account" aria-label="Add sender account"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+              <div class="ro__note">Pick an existing account, or configure a new one with <b>+</b>.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__hd">
+              <div class="card__t">
+                <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.6 7.2"/></svg></span>
+                <div><h3>Recipients</h3><p>Who receives reports and notifications</p></div>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>Recipient email addresses <span id="recipCount" class="cntpill">0</span></label>
+              <div class="chipbox" id="recipBox">
+                <input class="chipinput" id="recipInput" placeholder="name@example.com — press Enter" autocomplete="off">
+              </div>
+              <div class="chiperr" id="recipErr"></div>
+              <div class="ro__note">Press Enter or comma to add each address. Leave empty to skip email notifications.</div>
+            </div>
+          </div>
+        </section>
+        <section class="panel" data-panel="1" id="panelActions">
+          <div class="step-h"><span class="pill">Step 2 of 5</span></div>
+          <h2 class="step-title">Automation</h2>
+          <p class="step-sub">Define what happens to inactive accounts and after how long. These actions start running on schedule once the policy is saved.</p>
+
+          <!-- action template selector -->
+          <div class="card">
+            <div class="card__hd"><div class="card__t">
+              <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 20V10M10 20V6M16 20v-8M4 10l6-4 6 4 4-3"/></svg></span>
+              <div><h3>Action template</h3><p>A reusable set of cleanup rules applied to inactive accounts</p></div>
+            </div></div>
+            <div class="field" style="margin-bottom:0">
+              <label>Select action template</label>
+              <div class="control" style="max-width:640px">
+                <div class="select" style="flex:1"><select id="actSelect"><option value="">No cleanup actions</option></select><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+                <button class="iconbtn" id="actNew" type="button" title="New action template" aria-label="New action template"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+                <button class="iconbtn" id="actEdit" type="button" title="Edit action template" aria-label="Edit action template" disabled><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+                <button class="iconbtn iconbtn--danger" id="actDel" type="button" title="Delete action template" aria-label="Delete action template" disabled><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M10 11v6M14 11v6"/></svg></button>
+              </div>
+            </div>
+            <div id="actSummary"></div>
+          </div>
+
+          <!-- ===== action template modal ===== -->
+          <div class="emov" id="actOverlay">
+            <div class="emodal" role="dialog" aria-modal="true" aria-labelledby="actTitle">
+              <div class="emodal__hd">
+                <h3 id="actTitle">New action template</h3>
+                <button class="x-btn" id="actClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+              </div>
+              <div class="emodal__body">
+                <div class="card">
+                  <div class="field" style="margin:0;max-width:520px"><label>Action name <span class="req">*</span></label><input class="inp" id="actName" placeholder="e.g. Standard inactive-account cleanup" autocomplete="off"><div class="fielderr" id="actNameErr"></div></div>
+                </div>
+
+          <!-- target accounts -->
+          <div class="card">
+            <div class="card__hd"><div class="card__t">
+              <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg></span>
+              <div><h3>Target accounts</h3><p>Which accounts these actions apply to</p></div>
+            </div></div>
+            <div class="grid2">
+              <div class="field" style="margin:0">
+                <label>Account type</label>
+                <div class="seg" id="segType">
+                  <button data-v="both" class="on">User &amp; Computer</button>
+                  <button data-v="user">User only</button>
+                  <button data-v="computer">Computer only</button>
+                </div>
+              </div>
+              <div class="field" style="margin:0">
+                <label>Account status</label>
+                <div class="seg" id="segStatus">
+                  <button data-v="all" class="on">All</button>
+                  <button data-v="enabled">Enabled only</button>
+                  <button data-v="disabled">Disabled only</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- excluded accounts -->
+          <div class="card">
+            <div class="card__hd">
+              <div class="card__t">
+                <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8"/><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M12 14v3"/></svg></span>
+                <div><h3>Excluded accounts</h3><p>These accounts are never touched by any action</p></div>
+              </div>
+              <button class="btn btn--ghost btn--sm" id="exBrowse" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3M8 9h6M8 12h4"/></svg> Browse directory</button>
+            </div>
+            <div class="chipbox" id="exclBox">
+              <span class="chip chip--lock">Administrator <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+              <input class="chipinput" id="exclInput" placeholder="Add account to exclude — press Enter" autocomplete="off">
+            </div>
+            <div class="ro__note"><b>Administrator</b> is always protected and cannot be removed.</div>
+          </div>
+
+          <!-- escalation ladder -->
+          <div class="card">
+            <div class="card__hd"><div class="card__t">
+              <span class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 20V10M10 20V6M16 20v-8M4 10l6-4 6 4 4-3"/></svg></span>
+              <div><h3>Escalation ladder</h3><p>Staged actions, applied as inactivity grows</p></div>
+            </div></div>
+
+            <div class="ladder-intro"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg> Each enabled step runs once an account has been inactive for the set number of days. Toggle off any step you don't want.</div>
+
+            <div class="ladder" id="ladder">
+              <!-- 1 · random password -->
+              <div class="rung" data-key="pwd">
+                <div class="rung__rail"><div class="rung__dot" style="background:var(--amber-bg);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 2l-3 3m-2.5 2.5a4 4 0 1 1-5.6 5.6L4 18v2h2l4.9-4.9a4 4 0 0 1 5.6-5.6z"/><path d="M15 9l1.5 1.5"/></svg></div><div class="rung__line"></div></div>
+                <div class="rung__card">
+                  <div class="rung__top"><div class="rung__name">Set a random password</div><button class="switch" role="switch" aria-checked="true" aria-label="Toggle set password"></button></div>
+                  <div class="rung__desc">Locks the account by resetting its password to a random value.</div>
+                  <div class="rung__ctl">
+                    <span class="after">After <input class="dayinp" type="number" value="20" min="1"> days of inactivity</span>
+                    <label class="notify"><input type="checkbox" class="cbx" checked> Notify administrator</label>
+                  </div>
+                </div>
+              </div>
+              <!-- 2 · disable -->
+              <div class="rung" data-key="disable">
+                <div class="rung__rail"><div class="rung__dot" style="background:var(--orange-bg);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg></div><div class="rung__line"></div></div>
+                <div class="rung__card">
+                  <div class="rung__top"><div class="rung__name">Disable the account</div><button class="switch" role="switch" aria-checked="true" aria-label="Toggle disable"></button></div>
+                  <div class="rung__desc">Prevents sign-in while keeping the account and its data intact.</div>
+                  <div class="rung__ctl">
+                    <span class="after">After <input class="dayinp" type="number" value="40" min="1"> days of inactivity</span>
+                    <label class="notify"><input type="checkbox" class="cbx" checked> Notify administrator</label>
+                  </div>
+                </div>
+              </div>
+              <!-- 3 · move to OU -->
+              <div class="rung" data-key="move">
+                <div class="rung__rail"><div class="rung__dot" style="background:var(--light);color:var(--navy)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h5m0 0l-2-2m2 2l-2 2"/></svg></div><div class="rung__line"></div></div>
+                <div class="rung__card">
+                  <div class="rung__top"><div class="rung__name">Move to an Inactive OU</div><button class="switch" role="switch" aria-checked="true" aria-label="Toggle move"></button></div>
+                  <div class="rung__desc">Relocates the account to a quarantine OU for easy review.</div>
+                  <div class="rung__ctl">
+                    <span class="after">After <input class="dayinp" type="number" value="60" min="1"> days of inactivity</span>
+                    <label class="notify"><input type="checkbox" class="cbx" checked> Notify administrator</label>
+                  </div>
+                  <div class="moveou">
+                    <label>Destination OU</label>
+                    <div class="select" style="max-width:440px"><select id="moveOuSel"></select><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+                  </div>
+                </div>
+              </div>
+              <!-- 4 · delete -->
+              <div class="rung destructive off" data-key="delete">
+                <div class="rung__rail"><div class="rung__dot" style="background:var(--red-bg);color:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg></div><div class="rung__line"></div></div>
+                <div class="rung__card">
+                  <div class="rung__top"><div class="rung__name">Delete the account <span class="tag-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> Destructive</span></div><button class="switch" role="switch" aria-checked="false" aria-label="Toggle delete"></button></div>
+                  <div class="rung__desc">Permanently removes the account from Active Directory.</div>
+                  <div class="rung__ctl">
+                    <span class="after">After <input class="dayinp" type="number" value="365" min="1" disabled> days of inactivity</span>
+                    <label class="notify"><input type="checkbox" class="cbx" checked disabled> Notify administrator</label>
+                  </div>
+                  <div class="rung__warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> This permanently deletes accounts and cannot be undone. Review the threshold and scope before activation.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+              </div>
+              <div class="emodal__ft">
+                <div class="emerr" id="actErr"></div>
+                <div class="emft__btns">
+                  <button class="btn btn--ghost" id="actCancel" type="button">Cancel</button>
+                  <button class="btn btn--primary" id="actSave" type="button">Save action</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="panel" data-panel="4">
+          <div class="step-h"><span class="pill">Step 5 of 5</span></div>
+          <h2 class="step-title">Review &amp; save</h2>
+          <p class="step-sub">Confirm the scope, automation, notifications, schedule and reports. The policy activates as soon as you save and runs on its schedule — you can pause it any time from Policy Management.</p>
+          <div id="reviewBody"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- footer -->
+  <div class="foot">
+    <div class="foot__in">
+      <div class="foot__meta">
+        <span class="draft-state" id="mDraft" role="status" aria-live="polite">Draft not saved</span>
+        <span class="scope-meta">Scope: <b id="mScan">0</b> OUs · Domain <b id="mDomain">LPDE4.local</b></span>
+      </div>
+      <div class="btns">
+        <button class="btn btn--sec" id="back" disabled>Back</button>
+        <button class="btn btn--primary" id="next" disabled>Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Configure New Email Account modal ===== -->
+<div class="emov" id="emOverlay">
+  <div class="emodal" id="emModal" role="dialog" aria-modal="true" aria-labelledby="emTitle">
+    <div class="emodal__hd">
+      <h3 id="emTitle">Configure New Email Account</h3>
+      <button class="x-btn" id="emClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="emodal__body">
+      <div class="mfarow">
+        <div>
+          <div class="mfarow__t">Multi-Factor Authentication</div>
+          <div class="mfarow__s">Use OAuth 2.0 (Microsoft 365 / Azure) instead of SMTP username &amp; password.</div>
+        </div>
+        <button class="switch" id="mfaToggle" type="button" role="switch" aria-checked="false" aria-label="Multi-Factor Authentication"></button>
+      </div>
+
+      <div class="emgrid">
+        <!-- LEFT -->
+        <div class="emcol">
+          <div class="emsec">
+            <div class="emsec__t">User Information</div>
+            <div class="field"><label>Display Name <span class="req">*</span></label><input class="inp" id="emDisplay" placeholder="e.g. Simon Wilson" autocomplete="off"></div>
+            <div class="field"><label>Sender's Email ID <span class="req">*</span></label><input class="inp" id="emSender" placeholder="sender@example.com" autocomplete="off"></div>
+            <div class="field mfa-only"><label>Recipient's Email ID</label><input class="inp" id="emRecipient" placeholder="name@example.com" autocomplete="off"></div>
+          </div>
+
+          <div class="emsec smtp-only">
+            <label class="emsec__toggle"><input type="checkbox" class="cbx" id="reqAuth" checked> Required Authentication</label>
+            <div class="field"><label>Logon Name</label><input class="inp" id="emLogon" placeholder="name@example.com" autocomplete="off"></div>
+            <div class="field"><label>Password</label>
+              <div class="pw"><input class="inp" id="emPass" type="password" autocomplete="new-password"><button class="pw__eye" id="pwEye" type="button" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+            </div>
+          </div>
+
+          <div class="emsec mfa-only">
+            <div class="emsec__t">Tenant Information</div>
+            <div class="field"><label>Tenant ID</label><input class="inp" id="emTenant" placeholder="72f988bf-86f1-41af-91ab-2d7cd011db47" autocomplete="off"></div>
+            <div class="field"><label>Client ID</label><input class="inp" id="emClient" placeholder="1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d" autocomplete="off"></div>
+            <div class="field"><label>Secret Key</label>
+              <div class="pw"><input class="inp" id="emSecret" type="password" placeholder="Azure client secret value" autocomplete="new-password"><button class="pw__eye" id="secEye" type="button" aria-label="Show secret key"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="emcol">
+          <div class="emsec smtp-only">
+            <div class="emsec__t">Server Information</div>
+            <div class="field"><label>Server Name / IP</label><input class="inp" id="emServer" placeholder="smtp.office365.com" autocomplete="off"></div>
+            <div class="field"><label>Port</label><input class="inp" id="emPort" value="25" style="max-width:130px" autocomplete="off"></div>
+            <label class="emchk"><input type="checkbox" class="cbx" id="emSSL"> Requires a Secure Connection (SSL)</label>
+          </div>
+
+          <div class="emsec">
+            <div class="emsec__t">Test Settings</div>
+            <p class="emsec__p">After filling out the information above, we recommend testing your account by sending a test email. (Requires network connection)</p>
+            <button class="btn btn--sec btn--sm" id="emTest" type="button">Send Test Email</button>
+            <div class="emteststatus" id="emTestStatus"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="emodal__ft">
+      <div class="emerr" id="emErr"></div>
+      <div class="emft__btns">
+        <button class="btn btn--ghost" id="emCancel" type="button">Cancel</button>
+        <button class="btn btn--primary" id="emDone" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Select accounts to exclude modal ===== -->
+<div class="emov" id="exOverlay">
+  <div class="pickmodal" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+    <div class="emodal__hd">
+      <h3 id="exTitle">Select accounts to exclude</h3>
+      <button class="x-btn" id="exClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="pickmodal__sub">These accounts will be skipped by every cleanup action.</div>
+    <div class="pick-search">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="exSearch" placeholder="Search accounts…" autocomplete="off"></div>
+    </div>
+    <div class="pick-list" id="exList"></div>
+    <div class="emodal__ft">
+      <div class="pick-count" id="exCount">1 selected</div>
+      <div class="emft__btns">
+        <button class="btn btn--ghost" id="exCancel" type="button">Cancel</button>
+        <button class="btn btn--primary" id="exAdd" type="button">Add selected</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Report template (column picker) modal ===== -->
+<div class="emov" id="rtOverlay">
+  <div class="pickmodal" role="dialog" aria-modal="true" aria-labelledby="rtTitle">
+    <div class="emodal__hd">
+      <h3 id="rtTitle">Report template</h3>
+      <button class="x-btn" id="rtClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="pickmodal__sub">Choose which details appear in each alert email.</div>
+    <div class="rt-name"><div class="field" style="margin:0"><label>Template name</label><input class="inp" id="rtName" placeholder="e.g. Weekly summary" autocomplete="off"></div></div>
+    <div class="rt-colshd">Columns</div>
+    <div class="rt-cols" id="rtCols"></div>
+    <div class="rterr" id="rtErr"></div>
+    <div class="emodal__ft">
+      <div class="pick-count" id="rtCount">9 columns</div>
+      <div class="emft__btns">
+        <button class="btn btn--sec" id="rtCancel" type="button">Cancel</button>
+        <button class="btn btn--primary" id="rtSave" type="button">Save template</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- seed data ---------- */
+const OUS = [
+  {n:'Users',                    p:'CN=Users,DC=LPDE4,DC=local'},
+  {n:'Computers',                p:'CN=Computers,DC=LPDE4,DC=local'},
+  {n:'ForeignSecurityPrincipals',p:'CN=ForeignSecurityPrincipals,DC=LPDE4,DC=local'},
+  {n:'Program Data',             p:'CN=Program Data,DC=LPDE4,DC=local'},
+  {n:'Microsoft',                p:'CN=Microsoft,CN=Program Data,DC=LPDE4,DC=local'},
+  {n:'Managed Service Accounts', p:'CN=Managed Service Accounts,DC=LPDE4,DC=local'},
+  {n:'Keys',                     p:'CN=Keys,DC=LPDE4,DC=local'},
+  {n:'Domain Controllers',       p:'OU=Domain Controllers,DC=LPDE4,DC=local'},
+  {n:'DCD01',                    p:'OU=DCD01,DC=LPDE4,DC=local'},
+  {n:'IT',                       p:'OU=IT,DC=LPDE4,DC=local'},
+  {n:'LADSS -1',                 p:'OU=LADSS -1,DC=LPDE4,DC=local'},
+  {n:'LADSS-2',                  p:'OU=LADSS-2,DC=LPDE4,DC=local'},
+  {n:'Local Users -1',           p:'OU=Local Users -1,DC=LPDE4,DC=local'},
+  {n:'Local Users -2',           p:'OU=Local Users -2,DC=LPDE4,DC=local'},
+  {n:'Local Users -3',           p:'OU=Local Users -3,DC=LPDE4,DC=local'},
+  {n:'Training',                 p:'OU=Training,DC=LPDE4,DC=local'},
+  {n:'training02',               p:'OU=training02,DC=LPDE4,DC=local'},
+];
+const selected = new Set(); // start empty — nothing selected
+let query = '';
+
+const $ = s => document.querySelector(s);
+const scroll = $('#ouScroll'), chipsEl = $('#ouChips'), selRow = $('#selRow');
+const folderSvg = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const xSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+function renderList(){
+  const q = query.trim().toLowerCase();
+  const rows = OUS.filter(o => !q || o.n.toLowerCase().includes(q) || o.p.toLowerCase().includes(q));
+  scroll.innerHTML = rows.length ? rows.map(o=>{
+    const on = selected.has(o.n);
+    return `<label class="ou-item ${on?'sel':''}" data-ou="${o.n}">
+      <input type="checkbox" class="cbx" ${on?'checked':''}>
+      <span class="ou-ico">${folderSvg}</span>
+      <span class="ou-meta"><div class="ou-name">${o.n}</div><div class="ou-path">${o.p}</div></span>
+    </label>`;
+  }).join('') : `<div class="ou-empty">No OUs match “${query}”.</div>`;
+  scroll.querySelectorAll('.ou-item').forEach(el=>{
+    el.addEventListener('click',e=>{ e.preventDefault(); toggle(el.dataset.ou); });
+  });
+}
+function renderChips(){
+  const arr = OUS.filter(o=>selected.has(o.n));
+  chipsEl.className = 'chips' + (arr.length?'':' empty');
+  selRow.style.display = arr.length ? 'flex' : 'none';
+  chipsEl.innerHTML = arr.map(o=>`<span class="chip">${o.n}<button data-ou="${o.n}" aria-label="Remove ${o.n}">${xSvg}</button></span>`).join('');
+  chipsEl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.ou)));
+}
+function updateMeta(){
+  const q = query.trim().toLowerCase();
+  const shown = OUS.filter(o=>!q||o.n.toLowerCase().includes(q)||o.p.toLowerCase().includes(q));
+  $('#ouCount').textContent = `${selected.size} of ${OUS.length} selected`;
+  const allShownSel = shown.length && shown.every(o=>selected.has(o.n));
+  const someSel = shown.some(o=>selected.has(o.n));
+  const all = $('#ouAll'); all.checked = allShownSel; all.classList.toggle('dash', someSel && !allShownSel);
+  all.indeterminate = someSel && !allShownSel;
+  $('#mScan').textContent = selected.size;
+  const domainFilled = ($('#domain').value||'').trim().length>0;
+  const nameFilled = ($('#policyName').value||'').trim().length>0;
+  $('#mDomain').textContent=($('#domain').value||'').trim()||'Not set';
+  if(step===0) $('#next').disabled = !(nameFilled && hasValidScope());
+}
+function hasValidScope(){
+  const domainFilled=($('#domain').value||'').trim().length>0;
+  const dcSelected=document.querySelectorAll('#dcList .cbx:checked').length>0;
+  return domainFilled || selected.size>0 || dcSelected;
+}
+function toggle(n){ selected.has(n)?selected.delete(n):selected.add(n); renderList(); renderChips(); updateMeta(); }
+
+$('#ouSearch').addEventListener('input',e=>{ query=e.target.value; renderList(); updateMeta(); });
+$('#ouAll').addEventListener('change',e=>{
+  const q=query.trim().toLowerCase();
+  const shown=OUS.filter(o=>!q||o.n.toLowerCase().includes(q)||o.p.toLowerCase().includes(q));
+  if(e.target.checked) shown.forEach(o=>selected.add(o.n)); else shown.forEach(o=>selected.delete(o.n));
+  renderList(); renderChips(); updateMeta();
+});
+$('#ouClear').addEventListener('click',()=>{ selected.clear(); renderList(); renderChips(); updateMeta(); });
+
+/* policy name (required) */
+$('#policyName').addEventListener('input',e=>{ if(e.target.value.trim()){ $('#policyNameErr').textContent=''; e.target.classList.remove('inp--err'); } updateMeta(); });
+
+/* domain */
+$('#domain').addEventListener('input',e=>{ $('#mDomain').textContent = e.target.value.trim() || '—'; if(e.target.value.trim()){ $('#domErr').textContent=''; e.target.classList.remove('inp--err'); } updateMeta(); });
+
+/* domain controllers */
+const N_SERVERS = 1;
+function updateDC(){
+  const mode = $('#dcInclude').value;
+  const boxes = [...document.querySelectorAll('#dcList .cbx')];
+  if(mode==='all'){
+    boxes.forEach(b=>{ b.checked=true; b.disabled=true; });
+    $('#dcSummary').textContent = `All controllers · ${N_SERVERS} found`;
+  } else {
+    boxes.forEach(b=>{ b.disabled=false; });
+    const n = boxes.filter(b=>b.checked).length;
+    $('#dcSummary').textContent = `Selected · ${n} of ${N_SERVERS}`;
+  }
+}
+$('#dcToggle').addEventListener('click',()=>{ $('#dcPanel').classList.toggle('show'); $('#dcToggle').classList.toggle('open'); });
+$('#ouToggle').addEventListener('click',()=>{ $('#ouPanel').classList.toggle('show'); $('#ouToggle').classList.toggle('open'); });
+
+/* optional description disclosure in the title bar */
+$('#descToggle').addEventListener('click',()=>{
+  const w=$('#descWrap'), btn=$('#descToggle'), lbl=btn.querySelector('.dt-label');
+  if(w.hasAttribute('hidden')){
+    w.removeAttribute('hidden'); btn.classList.add('open'); lbl.textContent='Hide description';
+    $('#policyDesc').focus();
+  } else if(($('#policyDesc').value||'').trim()===''){
+    w.setAttribute('hidden',''); btn.classList.remove('open'); lbl.textContent='Add description';
+  }
+});
+$('#dcInclude').addEventListener('change',()=>{ updateDC(); updateMeta(); });
+$('#dcList').addEventListener('change',()=>{ updateDC(); updateMeta(); });
+updateDC();
+
+/* ---------- configure email account modal ---------- */
+const senderSel=$('#sender'), emOv=$('#emOverlay'), emModal=$('#emModal');
+function toggleAuth(){ const on=$('#reqAuth').checked; ['emLogon','emPass'].forEach(id=>$('#'+id).disabled=!on); }
+function resetEm(){
+  ['emDisplay','emSender','emRecipient','emLogon','emPass','emServer','emTenant','emClient','emSecret'].forEach(id=>$('#'+id).value='');
+  $('#emPort').value='25'; $('#emErr').textContent=''; const st=$('#emTestStatus'); st.textContent=''; st.className='emteststatus';
+  emModal.classList.remove('is-mfa'); $('#mfaToggle').setAttribute('aria-checked','false');
+  $('#reqAuth').checked=true; $('#emSSL').checked=false; toggleAuth();
+  $('#emPass').type='password'; $('#emSecret').type='password'; $('#pwEye').classList.remove('on'); $('#secEye').classList.remove('on');
+}
+function openEm(){ resetEm(); emOv.classList.add('show'); document.body.style.overflow='hidden'; setTimeout(()=>$('#emDisplay').focus(),60); }
+function closeEm(){ emOv.classList.remove('show'); document.body.style.overflow=''; }
+$('#addSender').addEventListener('click',openEm);
+$('#emClose').addEventListener('click',closeEm);
+$('#emCancel').addEventListener('click',closeEm);
+emOv.addEventListener('click',e=>{ if(e.target===emOv) closeEm(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && emOv.classList.contains('show')) closeEm(); });
+$('#mfaToggle').addEventListener('click',()=>{ const on=emModal.classList.toggle('is-mfa'); $('#mfaToggle').setAttribute('aria-checked',on?'true':'false'); });
+$('#reqAuth').addEventListener('change',toggleAuth);
+function bindEye(inputId,btnId){ $('#'+btnId).addEventListener('click',()=>{ const i=$('#'+inputId); i.type=i.type==='password'?'text':'password'; $('#'+btnId).classList.toggle('on'); }); }
+bindEye('emPass','pwEye'); bindEye('emSecret','secEye');
+$('#emTest').addEventListener('click',()=>{
+  const st=$('#emTestStatus'), sender=$('#emSender').value.trim();
+  if(!emailRe.test(sender)){ st.className='emteststatus err'; st.textContent='Enter a valid Sender’s Email ID before testing.'; return; }
+  st.className='emteststatus load'; st.textContent='Sending test email…'; $('#emTest').disabled=true;
+  setTimeout(()=>{ st.className='emteststatus ok'; st.textContent='Test message accepted for '+sender+'.'; $('#emTest').disabled=false; },1000);
+});
+$('#emDone').addEventListener('click',()=>{
+  const disp=$('#emDisplay').value.trim(), sender=$('#emSender').value.trim();
+  if(!disp){ $('#emErr').textContent='Enter a Display Name.'; return; }
+  if(!emailRe.test(sender)){ $('#emErr').textContent='Enter a valid Sender’s Email ID.'; return; }
+  if([...senderSel.options].some(o=>o.textContent.toLowerCase()===disp.toLowerCase())){ $('#emErr').textContent='An account named “'+disp+'” already exists.'; return; }
+  const o=document.createElement('option'); o.value=disp; o.textContent=disp; o.dataset.email=sender; o.title=sender;
+  senderSel.appendChild(o); senderSel.value=disp;
+  closeEm();
+});
+
+/* ---------- recipients ---------- */
+const recips=[];
+const recipInput=$('#recipInput'), recipBox=$('#recipBox'), recipErr=$('#recipErr');
+const emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function renderRecips(){
+  [...recipBox.querySelectorAll('.chip')].forEach(c=>c.remove());
+  recips.forEach((em,i)=>{
+    const s=document.createElement('span'); s.className='chip';
+    s.innerHTML=`${em}<button data-i="${i}" aria-label="Remove ${em}">${xSvg}</button>`;
+    recipBox.insertBefore(s, recipInput);
+  });
+  recipBox.querySelectorAll('.chip button').forEach(b=>b.addEventListener('click',ev=>{ ev.stopPropagation(); recips.splice(+b.dataset.i,1); renderRecips(); }));
+  $('#recipCount').textContent = recips.length;
+}
+function addRecip(raw){
+  const v=raw.trim().replace(/[,;]+$/,'').trim();
+  if(!v) return true;
+  if(!emailRe.test(v)){ recipErr.textContent=`“${v}” is not a valid email address.`; return false; }
+  if(recips.some(r=>r.toLowerCase()===v.toLowerCase())){ recipErr.textContent=`${v} is already added.`; recipInput.value=''; return false; }
+  recips.push(v); recipErr.textContent=''; recipInput.value=''; renderRecips(); return true;
+}
+recipBox.addEventListener('click',()=>recipInput.focus());
+recipInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===','||e.key===';'){ e.preventDefault(); addRecip(recipInput.value); }
+  else if(e.key==='Backspace' && recipInput.value==='' && recips.length){ recips.pop(); renderRecips(); }
+  else if(recipErr.textContent){ recipErr.textContent=''; }
+});
+recipInput.addEventListener('blur',()=>{ if(recipInput.value.trim()) addRecip(recipInput.value); });
+
+/* ---------- cleanup actions (step 4) ---------- */
+// segmented type / status
+document.querySelectorAll('#segType, #segStatus').forEach(seg=>{
+  seg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; seg.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); });
+});
+// rung on/off toggles
+document.querySelectorAll('#ladder .rung').forEach(rung=>{
+  const sw=rung.querySelector('.switch');
+  const setState=on=>{
+    sw.setAttribute('aria-checked',on?'true':'false');
+    rung.classList.toggle('off',!on);
+    rung.querySelectorAll('.dayinp, .notify input, .moveou select').forEach(el=>el.disabled=!on);
+  };
+  setState(sw.getAttribute('aria-checked')==='true');
+  sw.addEventListener('click',()=>setState(sw.getAttribute('aria-checked')!=='true'));
+});
+// excluded accounts
+const excl=['Administrator'];
+const exclInput=$('#exclInput'), exclBox=$('#exclBox');
+function renderExcl(){
+  [...exclBox.querySelectorAll('.chip:not(.chip--lock)')].forEach(c=>c.remove());
+  excl.slice(1).forEach(n=>{
+    const s=document.createElement('span'); s.className='chip';
+    s.innerHTML=`${n}<button data-n="${n}" aria-label="Remove ${n}">${xSvg}</button>`;
+    exclBox.insertBefore(s, exclInput);
+  });
+  exclBox.querySelectorAll('.chip:not(.chip--lock) button').forEach(b=>b.addEventListener('click',ev=>{ ev.stopPropagation(); const i=excl.indexOf(b.dataset.n); if(i>0) excl.splice(i,1); renderExcl(); }));
+}
+function addExcl(raw){ const v=raw.trim().replace(/[,;]+$/,'').trim(); if(!v) return; if(excl.some(x=>x.toLowerCase()===v.toLowerCase())){ exclInput.value=''; return; } excl.push(v); exclInput.value=''; renderExcl(); }
+exclBox.addEventListener('click',()=>exclInput.focus());
+exclInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===','){ e.preventDefault(); addExcl(exclInput.value); }
+  else if(e.key==='Backspace' && exclInput.value==='' && excl.length>1){ excl.pop(); renderExcl(); }
+});
+exclInput.addEventListener('blur',()=>{ if(exclInput.value.trim()) addExcl(exclInput.value); });
+// destination OU dropdown
+const moveSel=$('#moveOuSel');
+if(moveSel){ OUS.forEach(o=>{ const op=document.createElement('option'); op.value=o.n; op.textContent=`${o.n} — ${o.p}`; moveSel.appendChild(op); }); moveSel.value='DCD01'; moveSel.disabled=false; }
+
+// --- browse-directory picker ---
+const ACCOUNTS=['Administrator','Guest','krbtgt',
+  'simon.wilson','maria.garcia','james.oconnor','priya.sharma','david.chen','emma.johnson','mohammed.ali','olivia.brown','lucas.martin','sophia.rossi','noah.williams','yash.chowdhary','liam.murphy','ava.nguyen','ethan.clark','isabella.lopez','benjamin.scott',
+  'svc-backup','svc-sqlserver','svc-exchange','svc-adsync',
+  'DCONE$','WKSTN-01$','WKSTN-02$','LAPTOP-HR12$','SVR-FILE01$'];
+function accType(a){ if(a==='Administrator') return 'Protected'; if(a==='Guest'||a==='krbtgt') return 'Built-in'; if(a.endsWith('$')) return 'Computer'; if(a.startsWith('svc-')) return 'Service'; return 'User'; }
+const exOv=$('#exOverlay'), exList=$('#exList'), exSearch=$('#exSearch');
+let exTemp=new Set(), exQuery='';
+function updateExCount(){ $('#exCount').textContent = `${exTemp.size} selected`; }
+function renderExList(){
+  const q=exQuery.trim().toLowerCase();
+  const rows=ACCOUNTS.filter(a=>!q||a.toLowerCase().includes(q));
+  exList.innerHTML = rows.length ? rows.map(a=>{
+    const on=exTemp.has(a), lock=a==='Administrator';
+    return `<label class="acc-item ${on?'sel':''}" data-acc="${a}">
+      <input type="checkbox" class="cbx" ${on?'checked':''} ${lock?'disabled':''}>
+      <span class="acc-ico">${a[0].toUpperCase()}</span>
+      <span class="acc-name">${a}</span>
+      <span class="acc-tag">${accType(a)}</span>
+    </label>`;
+  }).join('') : `<div class="acc-empty">No accounts match “${exQuery}”.</div>`;
+  exList.querySelectorAll('.acc-item').forEach(el=>el.addEventListener('click',e=>{
+    e.preventDefault(); const a=el.dataset.acc; if(a==='Administrator') return;
+    exTemp.has(a)?exTemp.delete(a):exTemp.add(a); renderExList();
+  }));
+  updateExCount();
+}
+function openExcl(){ exTemp=new Set(excl); exTemp.add('Administrator'); exQuery=''; exSearch.value=''; renderExList(); exOv.classList.add('show'); document.body.style.overflow='hidden'; setTimeout(()=>exSearch.focus(),50); }
+function closeExcl(){ exOv.classList.remove('show'); document.body.style.overflow=''; }
+exSearch.addEventListener('input',e=>{ exQuery=e.target.value; renderExList(); });
+$('#exBrowse').addEventListener('click',openExcl);
+$('#exClose').addEventListener('click',closeExcl);
+$('#exCancel').addEventListener('click',closeExcl);
+exOv.addEventListener('click',e=>{ if(e.target===exOv) closeExcl(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && exOv.classList.contains('show')) closeExcl(); });
+$('#exAdd').addEventListener('click',()=>{
+  const others=[...exTemp].filter(a=>a!=='Administrator');
+  excl.length=0; excl.push('Administrator',...others);
+  renderExcl(); closeExcl();
+});
+
+/* ---------- action templates (step 4) ---------- */
+const actOv=$('#actOverlay'), actSelect=$('#actSelect');
+const actStore={}; // name -> summary chips
+const TYPE_LBL={both:'User & Computer',user:'User only',computer:'Computer only'};
+const STATUS_LBL={all:'All accounts',enabled:'Enabled only',disabled:'Disabled only'};
+function segVal(id){ const b=document.querySelector('#'+id+' .on'); return b?b.dataset.v:''; }
+function ladderState(){
+  const rungs=[...document.querySelectorAll('#ladder .rung')];
+  const on=rungs.filter(r=>!r.classList.contains('off'));
+  return {count:on.length,total:rungs.length};
+}
+function buildSummary(){
+  const ls=ladderState();
+  const excl2=excl.length; // includes Administrator
+  return [
+    TYPE_LBL[segVal('segType')]||'User & Computer',
+    STATUS_LBL[segVal('segStatus')]||'All accounts',
+    `${ls.count} of ${ls.total} steps enabled`,
+    `${excl2} excluded ${excl2===1?'account':'accounts'}`
+  ];
+}
+function renderActSummary(){
+  const name=actSelect.value, has=!!name;
+  $('#actEdit').disabled=!has; $('#actDel').disabled=!has;
+  const wrap=$('#actSummary');
+  if(!has){
+    wrap.innerHTML=`<div class="act-empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+      <div><b>No cleanup actions</b><p>Inactive accounts won't be changed. Click <b>+</b> to create an action template that defines what happens, and after how long.</p></div>
+    </div>`;
+    return;
+  }
+  const chips=(actStore[name]||[]).map(c=>`<span class="chip chip--soft">${c}</span>`).join('');
+  wrap.innerHTML=`<div class="actsum">
+    <div class="actsum__hd"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg> Active configuration</div>
+    <div class="chips">${chips}</div>
+  </div>`;
+}
+function openAct(isNew){
+  $('#actName').value = isNew ? '' : actSelect.value;
+  $('#actTitle').textContent = isNew ? 'New action template' : 'Edit action template';
+  $('#actErr').textContent='';
+  $('#actNameErr').textContent=''; $('#actName').classList.remove('inp--err');
+  actOv.classList.add('show'); document.body.style.overflow='hidden';
+}
+function closeAct(){ actOv.classList.remove('show'); document.body.style.overflow=''; }
+$('#actNew').addEventListener('click',()=>openAct(true));
+$('#actEdit').addEventListener('click',()=>{ if(!$('#actEdit').disabled) openAct(false); });
+$('#actClose').addEventListener('click',closeAct);
+$('#actCancel').addEventListener('click',closeAct);
+actOv.addEventListener('click',e=>{ if(e.target===actOv) closeAct(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && actOv.classList.contains('show')) closeAct(); });
+$('#actName').addEventListener('input',e=>{ if(e.target.value.trim()){ $('#actNameErr').textContent=''; e.target.classList.remove('inp--err'); } });
+$('#actSave').addEventListener('click',()=>{
+  const name=$('#actName').value.trim();
+  if(!name){ $('#actNameErr').textContent='Enter an action name.'; $('#actName').classList.add('inp--err'); $('#actName').focus(); return; }
+  if(ladderState().count===0){ $('#actErr').textContent='Enable at least one escalation step.'; return; }
+  actStore[name]=buildSummary();
+  if(![...actSelect.options].some(o=>o.value===name)){ const o=document.createElement('option'); o.value=name; o.textContent=name; actSelect.appendChild(o); }
+  actSelect.value=name;
+  renderActSummary(); closeAct();
+});
+$('#actDel').addEventListener('click',()=>{
+  if($('#actDel').disabled) return;
+  const name=actSelect.value; if(!name) return;
+  const summary=actStore[name]?[...actStore[name]]:[];
+  const opt=[...actSelect.options].find(o=>o.value===name); if(opt) opt.remove();
+  delete actStore[name]; actSelect.value=''; renderActSummary();
+  const message=$('#stepMessage');
+  message.className='step-message info';
+  message.hidden=false;
+  message.innerHTML=`<span>Action template “${rvEsc(name)}” deleted.</span><button type="button" id="undoActionDelete">Undo</button>`;
+  $('#undoActionDelete').addEventListener('click',()=>{
+    actStore[name]=summary;
+    const restored=document.createElement('option'); restored.value=name; restored.textContent=name; actSelect.appendChild(restored); actSelect.value=name;
+    renderActSummary(); showStepMessage(''); saveDraft();
+  },{once:true});
+});
+actSelect.addEventListener('change',renderActSummary);
+renderActSummary();
+
+/* ---------- reports (step 5) ---------- */
+const REPORT_COLS=['SAM Account Name','Account Type','Distinguished Name','E-Mail','Last Logon Time','Inactivity Time (days)','Account Age (days)','Account Expires','Account Status'];
+let reportCols=new Set(REPORT_COLS);
+// master toggle
+const reportToggle=$('#reportToggle'), reportBody=$('#reportBody');
+function setReport(on){ reportToggle.setAttribute('aria-checked',on?'true':'false'); reportBody.classList.toggle('off',!on); }
+setReport(true);
+reportToggle.addEventListener('click',()=>setReport(reportToggle.getAttribute('aria-checked')!=='true'));
+// status segmented
+$('#segRepStatus').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; $('#segRepStatus').querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); });
+// column preview
+function renderColPreview(){
+  const arr=REPORT_COLS.filter(c=>reportCols.has(c));
+  $('#colPreview').innerHTML = arr.map(c=>`<span class="chip chip--soft">${c}</span>`).join('');
+  $('#colCount').textContent = arr.length;
+}
+renderColPreview();
+// template modal
+const rtOv=$('#rtOverlay'), rtColsEl=$('#rtCols');
+let rtTemp=new Set();
+function renderRtCols(){
+  rtColsEl.innerHTML = REPORT_COLS.map(c=>{ const on=rtTemp.has(c); return `<label class="colrow ${on?'on':''}" data-col="${c}"><input type="checkbox" class="cbx" ${on?'checked':''}><span>${c}</span></label>`; }).join('');
+  rtColsEl.querySelectorAll('.colrow').forEach(el=>el.addEventListener('click',e=>{ e.preventDefault(); const c=el.dataset.col; rtTemp.has(c)?rtTemp.delete(c):rtTemp.add(c); renderRtCols(); }));
+  $('#rtCount').textContent = `${rtTemp.size} column${rtTemp.size===1?'':'s'}`;
+}
+function openRt(isNew){ rtTemp=new Set(isNew?REPORT_COLS:reportCols); $('#rtName').value=isNew?'':$('#rtSelect').value; $('#rtErr').textContent=''; renderRtCols(); rtOv.classList.add('show'); document.body.style.overflow='hidden'; setTimeout(()=>$('#rtName').focus(),50); }
+function closeRt(){ rtOv.classList.remove('show'); document.body.style.overflow=''; }
+$('#rtNew').addEventListener('click',()=>openRt(true));
+$('#rtEdit').addEventListener('click',()=>openRt(false));
+$('#rtClose').addEventListener('click',closeRt);
+$('#rtCancel').addEventListener('click',closeRt);
+rtOv.addEventListener('click',e=>{ if(e.target===rtOv) closeRt(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && rtOv.classList.contains('show')) closeRt(); });
+$('#rtSave').addEventListener('click',()=>{
+  const name=$('#rtName').value.trim();
+  if(!name){ $('#rtErr').textContent='Enter a template name.'; return; }
+  if(rtTemp.size===0){ $('#rtErr').textContent='Select at least one column.'; return; }
+  reportCols=new Set(rtTemp);
+  const sel=$('#rtSelect');
+  if(![...sel.options].some(o=>o.value===name)){ const o=document.createElement('option'); o.value=name; o.textContent=name; sel.appendChild(o); }
+  sel.value=name;
+  renderColPreview(); closeRt();
+});
+
+/* ---------- schedule ---------- */
+const hhSel=$('#hh'), mmSel=$('#mm');
+for(let h=0;h<24;h++){const o=document.createElement('option');o.value=String(h).padStart(2,'0');o.textContent=o.value;hhSel.appendChild(o);}
+for(let m=0;m<60;m+=5){const o=document.createElement('option');o.value=String(m).padStart(2,'0');o.textContent=o.value;mmSel.appendChild(o);}
+hhSel.value='13'; mmSel.value='30';
+function updateSched(){
+  const time=`${hhSel.value}:${mmSel.value}`;
+  $('#schedSummary').innerHTML=`Runs <b>every day</b> at <b>${time}</b>.`;
+}
+[hhSel,mmSel].forEach(el=>el.addEventListener('change',updateSched));
+updateSched();
+
+/* ---------- review and save (step 6) ---------- */
+const RV_ICONS={
+  scope:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>',
+  sched:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M12 13v3l2 1"/></svg>',
+  notif:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  actions:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 20V10M10 20V6M16 20v-8M4 10l6-4 6 4 4-3"/></svg>',
+  reports:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'
+};
+function rvEsc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function rvChips(arr){ return arr.length ? `<div class="rv-chips">${arr.map(a=>`<span class="chip chip--soft">${rvEsc(a)}</span>`).join('')}</div>` : '<span class="rv-empty">None</span>'; }
+function rvCard(icon,title,stepIdx,rows,extra){
+  return `<div class="card rv-card">
+    <div class="card__hd"><div class="card__t"><span class="card__ico">${icon}</span><div><h3>${title}</h3></div></div>
+    <button class="linkbtn rv-edit" data-goto="${stepIdx}" type="button">Edit <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div class="rv-rows">${rows.map(([k,v])=>`<div class="rv-row"><div class="rv-row__k">${k}</div><div class="rv-row__v">${v}</div></div>`).join('')}</div>
+    ${extra||''}
+  </div>`;
+}
+function ladderDetail(){
+  return [...document.querySelectorAll('#ladder .rung')].filter(r=>!r.classList.contains('off')).map(r=>({
+    name:r.querySelector('.rung__name').firstChild.textContent.trim(),
+    days:r.querySelector('.dayinp')?.value||'—'
+  }));
+}
+function destructiveEnabled(){
+  return !!actSelect.value && ladderDetail().some(item=>/delete/i.test(item.name));
+}
+function updateApplyState(){
+  if(step!==TOTAL-1) return;
+  const acknowledgement=$('#riskAck');
+  const blocked=!!acknowledgement && !acknowledgement.checked;
+  $('#next').disabled=blocked;
+  $('#next').title=blocked?'Acknowledge the permanent deletion risk before saving':'';
+}
+function buildReview(){
+  const body=$('#reviewBody'); if(!body) return;
+  const domain=($('#domain').value||'').trim();
+  const ouNames=OUS.filter(o=>selected.has(o.n)).map(o=>o.n);
+  const senderVal=$('#sender').value;
+  const actName=actSelect.value;
+  const steps=ladderDetail();
+  const destructive=!!actName && steps.some(item=>/delete/i.test(item.name));
+  const repOn=$('#reportToggle').getAttribute('aria-checked')==='true';
+  const repStatus=document.querySelector('#segRepStatus .on')?.textContent.trim()||'All';
+
+  // readiness: one scope contract is used for step gating and final save.
+  const warnings=[];
+  if(!($('#policyName').value||'').trim()) warnings.push('No policy name');
+  const dcInc=$('#dcInclude');
+  const dcSelected=!!dcInc && document.querySelectorAll('#dcList .cbx:checked').length>0;
+  if(!domain && selected.size===0 && !dcSelected){
+    warnings.push('Choose a domain, domain controller or organizational unit');
+  }
+  const ready = warnings.length===0;
+  const callout = ready
+    ? `<div class="rv-callout rv-callout--ok"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg><div>Ready to save<small>All required settings are present. This policy activates as soon as you save.</small></div></div>`
+    : `<div class="rv-callout rv-callout--warn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><div>Needs attention<small>${warnings.join(' · ')}</small></div></div>`;
+
+  // policy details
+  const pName=($('#policyName').value||'').trim();
+  const pDesc=($('#policyDesc').value||'').trim();
+  const policy=rvCard(RV_ICONS.reports,'Policy details',0,[
+    ['Policy name', pName?rvEsc(pName):'<span class="rv-empty">Not set</span>'],
+    ['Description', pDesc?rvEsc(pDesc):'<span class="rv-empty">None</span>']
+  ]);
+
+  // scope
+  const scope=rvCard(RV_ICONS.scope,'Scope &amp; targeting',0,[
+    ['Domain', domain?rvEsc(domain):'<span class="rv-empty">Not set</span>'],
+    ['Domain controllers', rvEsc($('#dcSummary').textContent)],
+    ['Organizational units', selected.size?`<span style="margin-right:2px">${selected.size} selected</span>`:'<span class="rv-empty">None selected</span>']
+  ], ouNames.length?`<div class="rv-rows"><div class="rv-row"><div class="rv-row__k">In scope</div><div class="rv-row__v">${rvChips(ouNames)}</div></div></div>`:'');
+
+  // schedule & reports (single merged step)
+  const schedRows=[
+    ['Frequency','Every day'],
+    ['Run time', `${$('#hh').value}:${$('#mm').value} <span style="color:var(--muted);font-weight:600">· server time</span>`]
+  ];
+  if(repOn){
+    schedRows.push(
+      ['Daily report','On'],
+      ['Threshold', `Inactive ${rvEsc($('#repDays').value)} days or more`],
+      ['Account status', rvEsc(repStatus)],
+      ['Email template', rvEsc($('#rtSelect').value)],
+      ['Columns', `${reportCols.size} included`]
+    );
+  }else{
+    schedRows.push(['Daily report','<span class="rv-empty">Off — no digest is sent</span>']);
+  }
+  const schedReports=rvCard(RV_ICONS.sched,'Schedule &amp; Reports',3,schedRows);
+
+  // notifications
+  const notif=rvCard(RV_ICONS.notif,'Notifications',2,[
+    ['Send from', rvEsc(senderVal)],
+    ['Recipients', recips.length?rvChips(recips):'<span class="rv-empty">None — email notifications off</span>']
+  ]);
+
+  // cleanup actions
+  let actExtra='';
+  const actRows=[];
+  if(!actName){
+    actRows.push(['Action template','<span class="rv-empty">No cleanup actions</span>']);
+    actExtra=`<div class="rv-flag" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg> Audit-only: inactive accounts will be reported but never modified.</div>`;
+  }else{
+    actRows.push(['Action template', rvEsc(actName)]);
+    const chips=(actStore[actName]||[]).slice(0,2);
+    if(chips.length) actRows.push(['Applies to', rvChips(chips)]);
+    actExtra=`<div class="rv-rows"><div class="rv-row"><div class="rv-row__k">Escalation</div><div class="rv-row__v"><div class="rv-steps">${
+      steps.map((s,i)=>`<div class="rv-step"><span class="rv-step__n">${i+1}</span> ${rvEsc(s.name)} <span class="rv-step__d">after ${rvEsc(s.days)} days</span></div>`).join('')
+    }</div></div></div></div>`;
+  }
+  const actions=rvCard(RV_ICONS.actions,'Automation',1,actRows,actExtra);
+
+  const inactiveNote=`<div class="save-note"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Activates on save</b><span>This policy runs on its schedule as soon as you save. You can pause it any time from Policy Management.</span></div></div>`;
+  const riskAck=destructive
+    ? `<label class="risk-ack"><input type="checkbox" class="cbx" id="riskAck"><span><strong>I understand that this policy includes permanent account deletion</strong><span>Deletion cannot be undone after the policy is activated and the threshold is reached.</span></span></label>`
+    : '';
+  body.innerHTML = callout + policy + scope + actions + notif + schedReports + inactiveNote + riskAck;
+  updateApplyState();
+}
+$('#reviewBody').addEventListener('click',e=>{
+  const goBtn=e.target.closest('[data-goto]'); if(goBtn){ go(+goBtn.dataset.goto); return; }
+});
+$('#reviewBody').addEventListener('change',e=>{ if(e.target.matches('#riskAck')) updateApplyState(); });
+
+/* commit the policy and hand off to Policy Management */
+function applyPolicy(){
+  const name=($('#policyName').value||'').trim();
+  const domain=($('#domain').value||'').trim();
+  if(!name || !hasValidScope()){
+    go(0);
+    if(!name){ $('#policyNameErr').textContent='Policy name is required.'; $('#policyName').classList.add('inp--err'); $('#policyName').focus(); }
+    else{ $('#domErr').textContent='Choose a domain, domain controller or organizational unit.'; }
+    return;
+  }
+  if(destructiveEnabled() && !$('#riskAck')?.checked){
+    updateApplyState();
+    $('#riskAck')?.focus();
+    return;
+  }
+  const now=new Date();
+  const hh=$('#hh').value, mm=$('#mm').value;
+  const stamp=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(now);
+  const actName=actSelect.value;
+  const policy={
+    name,
+    desc: ($('#policyDesc').value||'').trim(),
+    domain,
+    ous: selected.size,
+    time: `${hh}:${mm}`,
+    action: actName || 'No cleanup actions',
+    ptype: 'Inactive Account Cleanup',
+    updated: stamp,
+    scheduled: stamp,
+    active: true,
+    destructive: destructiveEnabled(),
+    created: now.getTime()
+  };
+  try{
+    const KEY='lepide.adCleaner.policies';
+    const list=JSON.parse(localStorage.getItem(KEY)||'[]');
+    list.push(policy);
+    localStorage.setItem(KEY, JSON.stringify(list));
+    sessionStorage.setItem('lepide.newPolicy', name);
+    sessionStorage.setItem('lepide.newPolicyReceipt',JSON.stringify({
+      name,
+      domain:domain||'Connected domain controllers',
+      ous:selected.size,
+      schedule:`${hh}:${mm} server time`,
+      action:actName||'No cleanup actions',
+      destructive:destructiveEnabled()
+    }));
+    localStorage.removeItem(DRAFT_KEY);
+  }catch(err){/* storage unavailable — navigate anyway */}
+  window.location.href='policy-management.html?applied='+Date.now();
+}
+
+/* ---------- draft recovery and wizard navigation ---------- */
+const DRAFT_KEY='lepide.adCleaner.draft';
+let draftTimer;
+let restoringDraft=false;
+let step=0;
+let highestCompleted=0;
+const TOTAL=5;
+const rail=$('#rail'), panels=document.querySelectorAll('.panel'), steps=document.querySelectorAll('.rstep');
+
+function setDraftState(label,state=''){
+  const el=$('#mDraft');
+  el.textContent=label;
+  el.className='draft-state'+(state?' '+state:'');
+}
+function draftSnapshot(){
+  return {
+    policyName:$('#policyName').value,
+    policyDesc:$('#policyDesc').value,
+    domain:$('#domain').value,
+    ous:[...selected],
+    hh:$('#hh').value,
+    mm:$('#mm').value,
+    sender:$('#sender').value,
+    recipients:[...recips],
+    reportOn:$('#reportToggle').getAttribute('aria-checked')==='true',
+    reportDays:$('#repDays').value,
+    reportStatus:document.querySelector('#segRepStatus .on')?.dataset.v||'enabled',
+    reportCols:[...reportCols],
+    actionName:actSelect.value,
+    actionStore:{...actStore},
+    accountType:segVal('segType'),
+    accountStatus:segVal('segStatus'),
+    excluded:[...excl],
+    rungs:[...document.querySelectorAll('#ladder .rung')].map(rung=>({
+      key:rung.dataset.key,
+      enabled:!rung.classList.contains('off'),
+      days:rung.querySelector('.dayinp')?.value||'',
+      notify:!!rung.querySelector('.notify input')?.checked,
+      moveOu:rung.querySelector('.moveou select')?.value||''
+    })),
+    step,
+    highestCompleted,
+    savedAt:Date.now()
+  };
+}
+function saveDraft(){
+  if(restoringDraft) return;
+  setDraftState('Saving draft…','saving');
+  clearTimeout(draftTimer);
+  draftTimer=setTimeout(()=>{
+    try{
+      localStorage.setItem(DRAFT_KEY,JSON.stringify(draftSnapshot()));
+      setDraftState('Draft saved','saved');
+    }catch(error){
+      setDraftState('Draft could not be saved');
+    }
+  },320);
+}
+function restoreDraft(){
+  let draft;
+  try{ draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); }catch(error){ draft=null; }
+  if(!draft) return;
+  restoringDraft=true;
+  $('#policyName').value=draft.policyName||'';
+  $('#policyDesc').value=draft.policyDesc||'';
+  $('#domain').value=draft.domain||'LPDE4.local';
+  if(draft.policyDesc){
+    $('#descWrap').removeAttribute('hidden');
+    $('#descToggle').classList.add('open');
+    $('#descToggle .dt-label').textContent='Hide description';
+  }
+  selected.clear();
+  (draft.ous||[]).filter(name=>OUS.some(ou=>ou.n===name)).forEach(name=>selected.add(name));
+  if(draft.hh) $('#hh').value=draft.hh;
+  if(draft.mm) $('#mm').value=draft.mm;
+  if(draft.sender && [...$('#sender').options].some(option=>option.value===draft.sender)) $('#sender').value=draft.sender;
+  recips.splice(0,recips.length,...(draft.recipients||[]).filter(item=>emailRe.test(item)));
+  setReport(draft.reportOn!==false);
+  if(draft.reportDays) $('#repDays').value=draft.reportDays;
+  document.querySelectorAll('#segRepStatus button').forEach(button=>button.classList.toggle('on',button.dataset.v===(draft.reportStatus||'enabled')));
+  if(Array.isArray(draft.reportCols)) reportCols=new Set(draft.reportCols.filter(column=>REPORT_COLS.includes(column)));
+  Object.keys(actStore).forEach(key=>delete actStore[key]);
+  Object.entries(draft.actionStore||{}).forEach(([name,summary])=>{
+    if(name&&Array.isArray(summary)) actStore[name]=summary.map(String);
+  });
+  actSelect.innerHTML='<option value="">No cleanup actions</option>';
+  Object.keys(actStore).forEach(name=>{
+    const option=document.createElement('option'); option.value=name; option.textContent=name; actSelect.appendChild(option);
+  });
+  if(draft.actionName&&actStore[draft.actionName]) actSelect.value=draft.actionName;
+  document.querySelectorAll('#segType button').forEach(button=>button.classList.toggle('on',button.dataset.v===(draft.accountType||'both')));
+  document.querySelectorAll('#segStatus button').forEach(button=>button.classList.toggle('on',button.dataset.v===(draft.accountStatus||'all')));
+  excl.splice(0,excl.length,'Administrator',...(draft.excluded||[]).filter(name=>name!=='Administrator'));
+  (draft.rungs||[]).forEach(saved=>{
+    const rung=document.querySelector(`#ladder .rung[data-key="${CSS.escape(saved.key||'')}"]`);
+    if(!rung)return;
+    const enabled=!!saved.enabled;
+    const toggle=rung.querySelector('.switch');
+    toggle?.setAttribute('aria-checked',String(enabled));
+    rung.classList.toggle('off',!enabled);
+    rung.querySelectorAll('.dayinp, .notify input, .moveou select').forEach(control=>{control.disabled=!enabled;});
+    const days=rung.querySelector('.dayinp'); if(days&&saved.days)days.value=saved.days;
+    const notify=rung.querySelector('.notify input'); if(notify)notify.checked=!!saved.notify;
+    const moveOu=rung.querySelector('.moveou select'); if(moveOu&&saved.moveOu&&[...moveOu.options].some(option=>option.value===saved.moveOu))moveOu.value=saved.moveOu;
+  });
+  step=Math.max(0,Math.min(TOTAL-1,Number(draft.step)||0));
+  highestCompleted=Math.max(step,Math.min(TOTAL-1,Number(draft.highestCompleted)||0));
+  if(!$('#policyName').value.trim()||!hasValidScope()){
+    step=0;
+    highestCompleted=0;
+  }else if(actSelect.value){
+    const days=ladderDetail().map(item=>Number(item.days));
+    if(days.some((value,index)=>!Number.isFinite(value)||value<1||(index>0&&value<=days[index-1]))){
+      step=Math.min(step,1);
+      highestCompleted=Math.min(highestCompleted,1);
+    }
+  }
+  renderList();
+  renderChips();
+  renderRecips();
+  renderExcl();
+  renderActSummary();
+  renderColPreview();
+  restoringDraft=false;
+  setDraftState('Draft restored','saved');
+}
+function showStepMessage(message){
+  const box=$('#stepMessage');
+  box.className='step-message';
+  box.textContent=message;
+  box.hidden=!message;
+  if(message) box.scrollIntoView({block:'nearest'});
+}
+function validateStep(index,focusFirst=false){
+  showStepMessage('');
+  if(index===0){
+    const name=$('#policyName').value.trim();
+    if(!name){
+      $('#policyNameErr').textContent='Enter a policy name.';
+      $('#policyName').classList.add('inp--err');
+      if(focusFirst) $('#policyName').focus();
+      showStepMessage('Enter a policy name before continuing.');
+      return false;
+    }
+    if(!hasValidScope()){
+      $('#domErr').textContent='Choose a domain, domain controller or organizational unit.';
+      if(focusFirst) $('#domain').focus();
+      showStepMessage('Choose at least one scope source before continuing.');
+      return false;
+    }
+  }
+  if(index===1 && actSelect.value){
+    const days=ladderDetail().map(item=>Number(item.days));
+    if(!days.length || days.some(value=>!Number.isFinite(value)||value<1)){
+      showStepMessage('Each enabled cleanup action needs a threshold of at least one day.');
+      return false;
+    }
+    if(days.some((value,i)=>i>0&&value<=days[i-1])){
+      showStepMessage('Cleanup thresholds must increase from one action to the next.');
+      return false;
+    }
+  }
+  if(index===3 && $('#reportToggle').getAttribute('aria-checked')==='true'){
+    const threshold=Number($('#repDays').value);
+    if(!Number.isFinite(threshold)||threshold<1){
+      showStepMessage('Report inactivity must be at least one day.');
+      if(focusFirst) $('#repDays').focus();
+      return false;
+    }
+    if(reportCols.size===0){
+      showStepMessage('Include at least one column in the report.');
+      return false;
+    }
+  }
+  return true;
+}
+function renderSteps(){
+  const box=document.getElementById('wizardSteps');
+  if(!box) return;
+  const check='<svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 5 3.5 3.5L11 1.5"/></svg>';
+  let h='';
+  for(let i=0;i<TOTAL;i++){
+    let cls='is-upcoming',inner='';
+    if(i<step){cls='is-done';inner=check;}
+    else if(i===step){cls='is-current';inner='<span class="lp-dot"></span>';}
+    h+=`<span class="lp-step"><span class="lp-circle ${cls}">${inner}</span>`;
+    if(i<TOTAL-1) h+=`<span class="lp-connector${i<step?' is-done':''}"></span>`;
+    h+='</span>';
+  }
+  h+=`<span class="lp-steps-label">${step+1} of ${TOTAL}</span>`;
+  box.innerHTML=h;
+  box.setAttribute('aria-valuemax',TOTAL);
+  box.setAttribute('aria-valuenow',step+1);
+  box.setAttribute('aria-valuetext',`Step ${step+1} of ${TOTAL}`);
+}
+function go(n){
+  step=Math.max(0,Math.min(TOTAL-1,n));
+  showStepMessage('');
+  renderSteps();
+  panels.forEach(p=>p.classList.toggle('show',+p.dataset.panel===step));
+  steps.forEach(s=>{
+    const i=+s.dataset.step;
+    const current=i===step;
+    s.classList.toggle('active',current);
+    s.classList.toggle('done',i<=highestCompleted&&i<step);
+    s.disabled=i>highestCompleted+1;
+    if(current) s.setAttribute('aria-current','step'); else s.removeAttribute('aria-current');
+  });
+  $('#back').disabled=step===0;
+  const nextBtn=$('#next');
+  nextBtn.disabled=false;
+  nextBtn.innerHTML=step===TOTAL-1
+    ? 'Save &amp; activate policy'
+    : 'Next';
+  updateMeta();
+  if(step===TOTAL-1) buildReview();
+  window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  saveDraft();
+}
+steps.forEach(s=>s.addEventListener('click',()=>{
+  const target=+s.dataset.step;
+  if(target>step && !validateStep(step,true)) return;
+  if(target>step) highestCompleted=Math.max(highestCompleted,step);
+  if(target<=highestCompleted+1) go(target);
+}));
+$('#next').addEventListener('click',()=>{
+  if(step<TOTAL-1){
+    if(!validateStep(step,true)) return;
+    highestCompleted=Math.max(highestCompleted,step);
+    go(step+1);
+  }else{
+    applyPolicy();
+  }
+});
+$('#back').addEventListener('click',()=>go(step-1));
+document.addEventListener('input',saveDraft);
+document.addEventListener('change',saveDraft);
+document.addEventListener('click',event=>{
+  if(event.target.closest('.switch,.seg button,.chip button,.clearall')) saveDraft();
+});
+
+/* Accessible focus containment for every Lepidus modal surface. */
+const modalReturnFocus=new WeakMap();
+document.querySelectorAll('.emov').forEach(overlay=>{
+  overlay.setAttribute('aria-hidden',overlay.classList.contains('show')?'false':'true');
+  new MutationObserver(()=>{
+    const open=overlay.classList.contains('show');
+    overlay.setAttribute('aria-hidden',open?'false':'true');
+    if(open){
+      modalReturnFocus.set(overlay,document.activeElement);
+    }else{
+      const trigger=modalReturnFocus.get(overlay);
+      if(trigger?.isConnected) trigger.focus();
+    }
+  }).observe(overlay,{attributes:true,attributeFilter:['class']});
+});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Tab') return;
+  const overlay=[...document.querySelectorAll('.emov.show')].pop();
+  if(!overlay) return;
+  const focusable=[...overlay.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href]')].filter(element=>element.offsetParent!==null);
+  if(!focusable.length) return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+});
+
+/* init */
+restoreDraft();
+renderList();
+renderChips();
+renderRecips();
+go(step);
+</script>
+<script src="lepidus-form-controls.js?v=20260726-5"></script>
+<script src="lepidus-product-polish.js?v=20260726-1"></script>
+</body>
+</html>

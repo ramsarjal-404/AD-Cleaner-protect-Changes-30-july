@@ -1,0 +1,217 @@
+﻿<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sign in — Lepide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Lepidus design tokens (subset) */
+:root{
+  --font:'Open Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --blue-600:#1c4599; --blue-700:#183a81; --blue-800:#0a1959; --blue-900:#07103d;
+  --accent:#2498d4; --lightblue-50:#f5f7fd; --blue-50:#eef2fa; --blue-150:#e1eafd;
+  --gray-200:#c7c7c7; --slate:#555766; --ink:#364765; --muted:#727171;
+  --radius-field:10px; --radius-card:20px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* exact animated backdrop (from login-bg.html) */
+.auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;background:#1C4599}
+#floating-grid{position:absolute;inset:0;opacity:.8}
+.radial-glow{position:absolute;width:600px;height:600px;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);pointer-events:none}
+
+/* card */
+.card{position:relative;z-index:10;width:min(440px,100%);background:#fff;border-radius:var(--radius-card);
+  box-shadow:0 30px 70px rgba(7,16,61,.35), 0 2px 10px rgba(7,16,61,.10);
+  padding:40px 40px 34px;animation:rise .18s ease}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.brand{display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:30px}
+.brand svg{width:38px;height:38px;display:block}
+.brand .word{font-size:34px;font-weight:300;letter-spacing:.5px;color:#2498d4;line-height:1}
+
+/* fields */
+.field{margin-bottom:20px}
+.field__label{display:block;font-size:14px;font-weight:700;color:var(--slate);margin-bottom:9px}
+.field__box{display:flex;align-items:center;gap:8px;background:var(--lightblue-50);border:1.5px solid transparent;
+  border-radius:14px;padding:13px 16px;transition:border-color .16s, background .16s}
+.field__box:focus-within{background:var(--blue-150);border-color:var(--blue-600)}
+.field__box input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;
+  font-size:15px;color:var(--ink)}
+.field__box input::placeholder{color:#687386}
+/* match uploaded reference: moderate rounded rectangle, not the pill from form-controls.css */
+.card .field__box{border-radius:8px !important}
+.eye{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;border:none;background:transparent;
+  color:var(--blue-600);cursor:pointer;flex:0 0 auto}
+.eye:hover{background:#e7edf9;color:var(--blue-700)}
+.eye svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+.err{min-height:14px;font-size:12px;font-weight:600;color:#e4322b;margin:-8px 0 6px}
+
+.btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:none;cursor:pointer;
+  background:var(--blue-600);color:#fff;font-family:inherit;font-size:16px;font-weight:700;
+  padding:15px 20px;border-radius:var(--radius-field);transition:background .16s, transform .1s;margin-top:6px}
+.btn:hover{background:var(--blue-700)}
+.btn:active{transform:scale(.99)}
+.btn svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2.2}
+
+.foot{margin-top:22px;text-align:center;font-size:12px;color:#687386}
+.foot a{color:var(--blue-600);font-weight:600;text-decoration:none}
+.foot a:hover{text-decoration:underline}
+</style>
+<link rel="stylesheet" href="lepidus-form-controls.css?v=20260729-8">
+<link rel="stylesheet" href="lepidus-product-polish.css?v=20260726-1">
+</head>
+<body>
+<div class="auth">
+  <canvas id="floating-grid"></canvas>
+  <div class="radial-glow"></div>
+  <div class="card">
+    <div class="brand">
+      <svg viewBox="0 0 830 830" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M39.2284 428.021C45.6812 427.831 52.5016 427.867 58.9758 427.948C102.193 428.5 145.758 427.199 188.944 428.029C191.868 433.792 194.924 441.201 197.575 447.219C203.2 459.985 208.744 472.788 214.204 485.627L253.778 576.797L313.861 716.722C322.903 737.816 333.382 760.188 341.83 781.282L254.181 781.302C233.541 781.302 212.236 781.59 191.65 781.274C187.129 769.193 181.075 756.897 175.947 744.892L134.771 650.168L39.2284 428.021Z" fill="#2498D4"/>
+        <path d="M485.526 427.953L635.213 427.981C638.358 433.169 645.576 450.968 648.316 457.205L678.039 525.656C692.483 559.273 707.83 593.118 721.966 626.78L766.368 730.761C773.375 746.903 780.99 765.562 788.423 781.258C780.026 781.509 770.777 781.302 762.279 781.302H712.159L666.545 781.311C657.293 781.327 647.44 781.525 638.261 781.221C635.72 775.795 633.398 769.724 630.909 764.163C618.492 736.208 606.293 708.155 594.313 680.008L520.845 511.042C518.799 506.288 517.417 501.291 515.321 496.505C505.344 473.708 495.625 450.684 485.526 427.953Z" fill="#2498D4"/>
+        <path d="M485.749 20.796L586.625 20.7685L617.779 20.7509C622.476 20.749 630.832 20.5028 635.116 21.1236C636.984 22.547 662.197 81.9261 665.301 89.0268L721.492 218.282L767.454 325.854C773.874 340.638 781.545 359.939 788.557 374.045L638.354 374.118C629.365 354.736 620.478 332.943 611.979 313.274L567.346 210.461L515.257 88.9729C505.643 66.6254 494.75 43.1572 485.749 20.796Z" fill="#2498D4"/>
+        <path d="M39.4713 20.7894L141.565 20.7626L171.917 20.755C176.407 20.7536 184.518 20.4968 188.692 21.0571C190.354 22.2239 208.125 64.162 210.698 70.1657L233.729 123.261L307.657 293.371C309.706 298.151 311.214 303.363 313.241 307.926C322.965 329.811 332.158 352.262 341.996 374.059L191.863 374.038C187.108 362.553 181.994 351.616 177.1 340.27L134.585 242.344L79.1381 112.668L50.1153 45.8991C48.7921 42.8535 39.903 22.9273 39.4713 20.7894Z" fill="#2498D4"/>
+        <path d="M261.911 428.034C281.38 427.507 302.809 427.952 322.439 427.948L412.082 427.993C417.796 440.475 423.34 453.732 428.824 466.352L459.75 537.538L565.231 780.901C560.521 781.558 551.938 781.327 546.925 781.323L517.469 781.29L415.336 781.367L315.958 552.509L284.511 479.852C277.146 462.725 269.823 444.865 261.911 428.034Z" fill="#2498D4"/>
+        <path d="M262.27 20.8282C293.458 20.4252 325.322 20.7876 356.563 20.7725L392.043 20.7539C398.241 20.7521 406.112 20.5215 412.151 20.9443C415.648 27.3916 421.245 41.6151 424.528 49.1617L449.44 106.513L522.004 274.016L553.401 346.495C555.52 351.402 564.068 369.747 565.02 373.984C515.67 374.946 464.687 372.983 415.466 374.18C401.277 342.969 387.547 309.936 373.803 278.375L295.976 98.5702L271.604 42.4131C270.135 39.0606 262.766 23.2083 262.27 20.8282Z" fill="#2498D4"/>
+      </svg>
+      <span class="word">Lepide</span>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label class="field__label" for="email">Email</label>
+        <div class="field__box">
+          <input id="email" type="email" placeholder="name@company.com" autocomplete="username" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="password">Password</label>
+        <div class="field__box">
+          <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" />
+          <button class="eye" id="eye" type="button" aria-label="Show password">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="err" id="err"></div>
+
+      <button class="btn" type="submit">Sign In <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+  </div>
+</div>
+
+<script>
+/* exact animated dot-grid background (from login-bg.html) */
+(function () {
+  const canvas = document.getElementById('floating-grid');
+  const ctx = canvas.getContext('2d');
+  const dots = [];
+  const mouse = { x: -1000, y: -1000 };
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const spacing = 50;
+  const cols = Math.ceil(window.innerWidth / spacing) + 2;
+  const rows = Math.ceil(window.innerHeight / spacing) + 2;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = c * spacing + (r % 2 === 0 ? 0 : spacing / 2);
+      const y = r * spacing;
+      dots.push({
+        x, y, baseX: x, baseY: y,
+        vx: (Math.random() - 0.5) * 0.15,
+        vy: (Math.random() - 0.5) * 0.15,
+        size: 1.2 + Math.random() * 0.8,
+        pulse: Math.random() * Math.PI * 2,
+        pulseSpeed: 0.008 + Math.random() * 0.012,
+      });
+    }
+  }
+
+  window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+  const connectionDist = 90;
+  const mouseDist = 120;
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const dot of dots) {
+      dot.x += dot.vx; dot.y += dot.vy; dot.pulse += dot.pulseSpeed;
+      const dx = dot.baseX - dot.x, dy = dot.baseY - dot.y;
+      dot.vx += dx * 0.0003; dot.vy += dy * 0.0003;
+      dot.vx *= 0.998; dot.vy *= 0.998;
+      const mx = dot.x - mouse.x, my = dot.y - mouse.y;
+      const md = Math.sqrt(mx * mx + my * my);
+      if (md < mouseDist) {
+        const force = (1 - md / mouseDist) * 0.8;
+        dot.vx += (mx / md) * force; dot.vy += (my / md) * force;
+      }
+    }
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i + 1; j < dots.length; j++) {
+        const dx = dots[i].x - dots[j].x, dy = dots[i].y - dots[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < connectionDist) {
+          const alpha = (1 - dist / connectionDist) * 0.06;
+          ctx.beginPath();
+          ctx.moveTo(dots[i].x, dots[i].y);
+          ctx.lineTo(dots[j].x, dots[j].y);
+          ctx.strokeStyle = 'rgba(255,255,255,' + alpha + ')';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    for (const dot of dots) {
+      const pulseAlpha = 0.15 + Math.sin(dot.pulse) * 0.1;
+      const pulseSize = dot.size + Math.sin(dot.pulse) * 0.4;
+      ctx.beginPath();
+      ctx.arc(dot.x, dot.y, pulseSize, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,' + pulseAlpha + ')';
+      ctx.fill();
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+const $=s=>document.querySelector(s);
+const eyeOpen='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+const eyeOff ='<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a3 3 0 0 0 4.2 4.2"/><path d="M9.9 5.2A9.6 9.6 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.6 4.3M6.1 6.1A17.6 17.6 0 0 0 2 12s3.5 7 10 7a9.5 9.5 0 0 0 3.1-.5"/></svg>';
+
+$('#eye').addEventListener('click',()=>{
+  const p=$('#password'), show=p.type==='password';
+  p.type=show?'text':'password';
+  $('#eye').innerHTML=show?eyeOff:eyeOpen;
+  $('#eye').setAttribute('aria-label',show?'Hide password':'Show password');
+  p.focus();
+});
+
+// clear error while typing
+['#email','#password'].forEach(s=>$(s).addEventListener('input',()=>{ $('#err').textContent=''; }));
+
+$('#loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const email=$('#email').value.trim(), pass=$('#password').value;
+  if(!email || !pass){ $('#err').textContent='Enter your email and password to continue.'; return; }
+  // prototype sign-in — no real authentication; go straight to the app
+  window.location.href='home.html';
+});
+</script>
+<script src="lepidus-form-controls.js?v=20260726-5"></script>
+<script src="lepidus-product-polish.js?v=20260726-1"></script>
+</body>
+</html>

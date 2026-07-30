@@ -1,0 +1,346 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Inbox — Inactive Account Notifications</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --navy:#1C4599; --accent:#2498d4; --ink:#202124; --muted:#5f6368; --line:#e8eaed; --bg:#f6f8fc;
+  --red:#C0392B; --green:#1a8f4c; --purple:#8e2a8e; --orange:#d9822b; --brown:#8a5a2b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Open Sans',system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+
+/* ===== mail chrome ===== */
+.mail{display:flex;flex-direction:column;height:100vh}
+.mail__top{display:flex;align-items:center;gap:16px;padding:8px 18px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.mail__back{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--muted);border:none;background:none;cursor:pointer}
+.mail__back:hover{background:#f1f3f4}
+.mail__back svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.mail__brand{display:flex;align-items:center;gap:9px;font-size:20px;color:#5f6368;font-weight:400}
+.mail__brand svg{width:30px;height:24px}
+.mail__search{flex:1;min-width:0;max-width:560px;display:flex;align-items:center;gap:10px;background:#eaf1fb;border-radius:10px;padding:9px 14px;color:var(--muted)}
+.mail__search input{flex:1;min-width:0;border:none;background:transparent;outline:none;font-size:14px;color:var(--ink)}
+.mail__search svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.mail__acct{width:34px;height:34px;border-radius:50%;background:#3D69B5;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.3px;margin-left:auto;flex:0 0 auto}
+
+.mail__body{flex:1;display:flex;min-height:0}
+.mail__nav{width:220px;flex:0 0 auto;padding:10px 12px;background:var(--bg);overflow:auto}
+.mail__compose{height:48px;display:inline-flex;align-items:center;gap:12px;margin:2px 0 14px;padding:0 22px;border:0;border-radius:16px;background:#C2E7FF;color:#001D35;box-shadow:0 1px 2px rgba(60,64,67,.18);font-size:14px;font-weight:600;cursor:pointer}
+.mail__compose:hover{box-shadow:0 2px 5px rgba(60,64,67,.24)}
+.mail__compose svg,.mailnav__item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;flex:0 0 auto}
+.mailnav__item{width:100%;height:34px;display:flex;align-items:center;gap:16px;padding:0 14px;border:0;border-radius:0 18px 18px 0;background:transparent;color:#3C4043;font-size:13px;font-weight:500;text-align:left;cursor:pointer}
+.mailnav__item:hover{background:#E8EAED}
+.mailnav__item.active{background:#D3E3FD;color:#001D35;font-weight:700}
+.mailnav__count{margin-left:auto;font-size:12px}
+/* list */
+.mail__list{width:380px;flex:0 0 auto;border-right:1px solid var(--line);overflow:auto;background:#fff}
+.mail__listhd{padding:12px 18px;font-size:13px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.mrow{display:flex;gap:12px;width:100%;text-align:left;padding:12px 16px;border:none;border-bottom:1px solid var(--line);background:none;cursor:pointer;transition:background .12s}
+.mrow:hover{background:#f7fafe}
+.mrow.active{background:#e8f0fe}
+.mrow.unread .mrow__from,.mrow.unread .mrow__subj{font-weight:700;color:var(--ink)}
+.mrow__av{width:36px;height:36px;border-radius:50%;background:#8ab4f8;color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:0 0 auto}
+.mrow__main{min-width:0;flex:1}
+.mrow__top{display:flex;justify-content:space-between;gap:8px}
+.mrow__from{font-size:14px;color:#3c4043;font-weight:600}
+.mrow__time{font-size:12px;color:var(--muted);flex:0 0 auto}
+.mrow__subj{font-size:13px;color:#3c4043;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow__snip{font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow__dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:0 0 auto;align-self:center;margin-left:6px}
+.mrow:not(.unread) .mrow__dot{visibility:hidden}
+
+/* reading pane */
+.mail__read{flex:1;overflow:auto;padding:22px 30px 60px;background:#fff}
+.read__subject{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:22px;font-weight:400;color:#202124;margin-bottom:18px}
+.chip{font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;background:#fce8b2;color:#6b5300}
+.chip--inbox{background:#e8eaed;color:#3c4043}
+.read__hdr{display:flex;align-items:flex-start;gap:14px;margin-bottom:22px}
+.read__av{width:40px;height:40px;border-radius:50%;background:#8ab4f8;color:#fff;display:grid;place-items:center;font-weight:600;font-size:16px;flex:0 0 auto}
+.read__who{flex:1;min-width:0}
+.read__from{font-size:14px;color:#202124}
+.read__from b{font-weight:700}
+.read__from span{color:var(--muted)}
+.read__to{font-size:12px;color:var(--muted);margin-top:1px}
+.read__date{font-size:12px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:14px}
+.read__date svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.8}
+
+/* ===== Lepide email body ===== */
+.lep{font-family:'Open Sans',Arial,sans-serif;color:#333;max-width:1000px}
+.lep__band{border-top:2px solid #c9c9c9;border-bottom:2px solid #c9c9c9;padding:12px 4px;color:#555;font-size:14px;margin-bottom:26px}
+.lep__band b{color:#333}
+.lep__h{font-size:34px;font-weight:400;color:#222;margin:0 0 20px}
+.lep__intro{font-size:14px;line-height:1.6;color:#333;margin:0 0 22px}
+.lep__meta{margin:0 0 22px}
+.lep__meta div{font-size:14px;line-height:2;color:#333}
+.lep__meta b{color:#111}
+.lep__tblwrap{overflow-x:auto}
+.lep__tbl{border-collapse:collapse;width:100%;min-width:820px;font-size:13px}
+.lep__tbl th{background:#f6f6f6;border:1px solid #e6dfdf;padding:11px 14px;text-align:left;font-weight:700;white-space:nowrap}
+.lep__tbl td{border:1px solid #e6dfdf;padding:11px 14px;color:#444;vertical-align:middle;white-space:nowrap}
+.lep__tbl tr:nth-child(even) td{background:#fcfcfd}
+.th-red{color:var(--red)} .th-dark{color:#333} .th-green{color:var(--green)} .th-purple{color:var(--purple)}
+.th-orange{color:var(--orange)} .th-brown{color:var(--brown)} .th-navy{color:var(--navy)} .th-gray{color:#6a6a6a}
+.lep__none{font-size:14px;color:#333;margin:0 0 26px}
+.lep__thanks{font-size:14px;color:#333;margin:26px 0 0;line-height:1.8}
+.lep__notice{margin:6px 0 24px;padding:16px 18px;border:1px solid #DADCE0;border-radius:12px;background:#F8FAFD}
+.lep__notice strong{display:block;margin-bottom:5px;color:#202124;font-size:15px}
+.lep__notice span{color:#5F6368;font-size:13px;line-height:1.5}
+
+.read__actions{display:flex;gap:12px;margin-top:30px}
+.read__btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #dadce0;background:#fff;border-radius:20px;padding:8px 18px;font-size:14px;font-weight:500;color:#3c4043;cursor:pointer}
+.read__btn:hover{background:#f1f3f4}
+.read__btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.compose-sheet{max-width:760px;margin:12px auto;border:1px solid #DADCE0;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(60,64,67,.16)}
+.compose-sheet__head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#F2F6FC;color:#202124;font-size:13px;font-weight:600}
+.compose-sheet__row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #E8EAED}
+.compose-sheet__row label{width:54px;color:#5F6368;font-size:13px}
+.compose-sheet input,.compose-sheet textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#202124;font:14px/1.5 'Open Sans',sans-serif}
+.compose-sheet textarea{min-height:260px;resize:vertical;padding:14px}
+.compose-sheet__foot{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.compose-sheet__send{height:38px;padding:0 24px;border:0;border-radius:999px;background:#0B57D0;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+
+@media(max-width:1100px){
+  .mail__nav{width:72px;padding-inline:8px}
+  .mail__compose{width:48px;padding:0;justify-content:center}
+  .mail__compose span,.mailnav__item span:not(.mailnav__count),.mailnav__count{display:none}
+  .mailnav__item{justify-content:center;padding:0;border-radius:18px}
+}
+@media(max-width:900px){
+  .mail__nav{display:none}
+  .mail__list{width:100%;position:absolute;inset:57px 0 0 0;z-index:5}
+  .mail.reading .mail__list{display:none}
+}
+@media(max-width:640px){
+  .mail__top{gap:8px;padding-inline:10px}
+  .mail__brand{font-size:0}
+  .mail__search{padding-inline:10px}
+  .mail__read{padding:18px 16px 48px}
+  .read__subject{font-size:19px}
+  .read__date{display:none}
+}
+</style>
+<link rel="stylesheet" href="lepidus-form-controls.css?v=20260729-8">
+<link rel="stylesheet" href="lepidus-product-polish.css?v=20260726-1">
+</head>
+<body>
+<div class="mail" id="mail">
+  <div class="mail__top">
+    <button class="mail__back" onclick="history.length>1?history.back():location.href='dashboard.html?module=Protect'" aria-label="Back">
+      <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <span class="mail__brand" aria-label="Gmail">
+      <svg viewBox="0 0 32 24" fill="none" aria-hidden="true"><path d="M2 5.2 6 8.3V21H3.8A1.8 1.8 0 0 1 2 19.2v-14Z" fill="#4285F4"/><path d="M30 5.2 26 8.3V21h2.2a1.8 1.8 0 0 0 1.8-1.8v-14Z" fill="#34A853"/><path d="M2.6 3.1A2.2 2.2 0 0 1 5.2 3l10.8 8.1L26.8 3a2.2 2.2 0 0 1 2.6.1L16 13.3 2.6 3.1Z" fill="#EA4335"/><path d="M2 5.2c0-1 .4-1.7.6-2.1L6 5.7v2.6L2 5.2Z" fill="#C5221F"/><path d="M30 5.2c0-1-.4-1.7-.6-2.1L26 5.7v2.6l4-3.1Z" fill="#FBBC04"/></svg>
+      Gmail
+    </span>
+    <div class="mail__search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input placeholder="Search mail" aria-label="Search mail">
+    </div>
+    <div class="mail__acct" title="Signed in">AC</div>
+  </div>
+
+  <div class="mail__body">
+    <aside class="mail__nav" aria-label="Mail folders">
+      <button class="mail__compose" id="composeMail" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Compose</span></button>
+      <button class="mailnav__item active" type="button" data-folder="inbox"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 7l8 6 8-6"/></svg><span>Inbox</span><span class="mailnav__count" id="inboxCount">2</span></button>
+      <button class="mailnav__item" type="button" data-folder="starred"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3z"/></svg><span>Starred</span></button>
+      <button class="mailnav__item" type="button" data-folder="snoozed"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Snoozed</span></button>
+      <button class="mailnav__item" type="button" data-folder="sent"><svg viewBox="0 0 24 24"><path d="M3 12 21 3l-5 18-4-7-9-2Z"/></svg><span>Sent</span></button>
+      <button class="mailnav__item" type="button" data-folder="drafts"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></svg><span>Drafts</span></button>
+    </aside>
+    <aside class="mail__list">
+      <div class="mail__listhd">Inbox</div>
+      <div id="list"></div>
+    </aside>
+    <main class="mail__read" id="read"></main>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+
+/* ---- sample inactive accounts (matches the notification screenshots) ---- */
+const ACC=[
+  {n:'Adam',    age:397, ll:'Never logon',           g:'{EE8D707A-B853-4D41-9C59-6B1018B4A4B7}'},
+  {n:'Alice',   age:381, ll:'Never logon',  em:'Alice@LPDE4.local', g:'{A373FE1A-86C5-4B84-B866-1B69555F04A5}'},
+  {n:'Amy',     age:381, ll:'Never logon',           g:'{E695A377-327B-449A-905A-136B11038EE4}'},
+  {n:'Att10r',  age:54,  ll:'Never logon',  em:'N/A',              g:'{FC53FC30-899E-4E48-8EA8-E2B405E04303}'},
+  {n:'Ben',     age:381, ll:'Never logon',           g:'{33ABC729-9162-4BB0-8273-74C15071C13B}'},
+  {n:'Cathy',   age:381, ll:'Never logon',           g:'{7144193B-427E-4A06-91F9-D33391D824FC}'},
+  {n:'Charlie', age:381, ll:'Never logon',           g:'{3E7D451B-336E-4DFA-91AD-34B875780735}'},
+  {n:'Dan',     age:54,  ll:'Never logon',  em:'N/A',              g:'{9B21C0AF-1D77-4E3C-8F0A-2C6E4B9A11D2}'},
+  {n:'Ethan',   age:381, ll:'Never logon',           g:'{5A0E9C34-77B2-42D1-9E6A-1F3B8C0D77AA}'},
+  {n:'John',    age:397, ll:'03/02/2026,11:52:15',   g:'{C41F2E88-6A9D-4B10-8C2F-77E0A5B3D901}'},
+  {n:'Sam',     age:381, ll:'Never logon',           g:'{2D8B7A15-4C3E-49F6-B1D2-6E9F0A2C8B44}'},
+  {n:'Victor',  age:381, ll:'Never logon',           g:'{A7E3D912-58C4-4F2B-9A16-3D0B7E6C1F55}'},
+  {n:'Lee',     age:381, ll:'Never logon',           g:'{F0C6B824-91A3-4D57-8E2C-4B1F9A0D6633}'}
+];
+ACC.forEach(a=>{ a.dn=`CN=${a.n},OU=DCD01,DC=LPDE4,DC=local`; a.em=a.em||`${a.n}@lpde4.local`; a.type='user'; a.status='Enable'; a.inact='Never logon'; });
+
+const META_HEAD='<b>Domain Name</b> : LPDE4.local &nbsp; <b>Alert</b> : Lepide Inactive Account Notification';
+
+/* ---- the four alert emails ---- */
+const EMAILS=[
+  {
+    id:'report', unread:true, time:'1:20 PM', date:'Mon, Jul 20, 1:20 PM (22 hours ago)',
+    subject:'LPDE4.local : Inactive Account Notification',
+    intro:'You have received this alert because <b>24 account(s)</b> have been inactive for last <b>20 day(s)</b>.',
+    meta:[['Alert','Inactive Account Report'],['Domain Name','LPDE4.local'],['Selected OUs','DCD01'],['Selected Servers','All'],['Selected Status','Enabled only'],['Generated On','20-Jul-2026,01:20 PM']],
+    cols:[['SAM Account Name','red'],['Account Type','dark'],['Distinguished Name','green'],['E-Mail','purple'],['Last Logon Time','orange'],['Account Age(In days)','brown'],['Account Expires','dark']],
+    row:a=>[a.n,a.type,a.dn,a.em,a.ll,a.age,'None']
+  },
+  {
+    id:'password', unread:true, time:'1:20 PM', date:'Mon, Jul 20, 1:20 PM (22 hours ago)',
+    subject:'LPDE4.local : Random password was set by Lepide Active Directory Cleaner',
+    intro:'You have received this alert because random password has been changed for <b>24 account(s)</b> as they were inactive for the last <b>20 day(s)</b>.',
+    meta:[['Alert','Random password was set by Lepide Active Directory Cleaner'],['Domain Name','LPDE4.local'],['Selected OUs','DCD01'],['Selected Servers','All'],['Selected Status','All'],['Exclude Accounts','Administrator'],['Generated On','20-Jul-2026,01:20 PM']],
+    cols:[['SAM Account Name','red'],['Account Type','dark'],['Distinguished Name','green'],['E-Mail','purple'],['Inactivity Time(In days)','gray'],['Account Status','green'],['Set Random Password Status','navy']],
+    row:a=>[a.n,a.type,a.dn,a.em,a.inact,a.status,a.g]
+  },
+  {
+    id:'move', unread:false, time:'1:20 PM', date:'Mon, Jul 20, 1:20 PM (22 hours ago)',
+    subject:'LPDE4.local : Inactive account was moved by Lepide Active Directory Cleaner',
+    intro:'You have received this alert because <b>24 account(s)</b> have been moved as they were inactive for the last <b>40 day(s)</b>.',
+    meta:[['Alert','Inactive account was moved by Lepide Active Directory Cleaner'],['Domain Name','LPDE4.local'],['Selected OUs','DCD01'],['Selected Servers','All'],['Selected Status','All'],['Exclude Accounts','Administrator'],['Account Type','USER/COMPUTER'],['Generated On','20-Jul-2026,01:20 PM']],
+    cols:[['SAM Account Name','red'],['Account Type','dark'],['Distinguished Name','green'],['E-Mail','purple'],['Inactivity Time(In days)','gray'],['Account Status','green'],['Move To OU Status','dark']],
+    row:a=>[a.n,a.type,a.dn,a.em,a.inact,a.status,'Successfully Moved to:-DC=LPDE4,DC=local']
+  },
+  {
+    id:'none', unread:false, time:'1:29 PM', date:'Mon, Jul 20, 1:29 PM (21 hours ago)',
+    subject:'LPDE4.local : Inactive Account Notification',
+    intro:'There are no inactive account(s) as per the defined criteria.',
+    meta:[['Alert','Inactive Account Report'],['Domain Name','LPDE4.local'],['Selected OUs','DCD01'],['Selected Servers','All'],['Selected Status','Enabled only'],['Generated On','20-Jul-2026,01:30 PM']],
+    none:true
+  }
+];
+const mailParams=new URLSearchParams(location.search);
+if(mailParams.get('type')==='policy'){
+  const policyName=mailParams.get('name')||'AD Cleaner policy';
+  const domain=mailParams.get('domain')||'LPDE4.local';
+  const schedule=mailParams.get('schedule')||'Not scheduled';
+  const action=mailParams.get('action')||'No cleanup actions';
+  const now=new Date();
+  EMAILS.unshift({
+    id:'policy',
+    unread:true,
+    from:'Lepide AD Cleaner',
+    sender:'notifications@lepide.com',
+    avatar:'L',
+    time:'now',
+    date:new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(now),
+    subject:`${domain}: ${policyName} saved as inactive`,
+    intro:`The policy <b>${esc(policyName)}</b> was saved successfully. It is inactive and will not change Active Directory accounts until an administrator activates it.`,
+    meta:[['Policy',policyName],['Domain',domain],['Schedule',schedule],['Cleanup action',action],['Status','Inactive']],
+    band:`<b>Domain Name</b> : ${esc(domain)} &nbsp; <b>Message</b> : AD Cleaner policy confirmation`,
+    policy:true
+  });
+}
+
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+function renderList(query=''){
+  const normalized=query.trim().toLowerCase();
+  const visible=EMAILS.map((email,index)=>({email,index})).filter(({email})=>!normalized||`${email.from||'Simon'} ${email.subject} ${email.intro.replace(/<[^>]+>/g,'')}`.toLowerCase().includes(normalized));
+  $('#list').innerHTML = visible.length ? visible.map(({email:e,index:i})=>`
+    <button class="mrow ${e.unread?'unread':''}" data-i="${i}">
+      <span class="mrow__av">${esc(e.avatar||'S')}</span>
+      <div class="mrow__main">
+        <div class="mrow__top"><span class="mrow__from">${esc(e.from||'Simon')}</span><span class="mrow__time">${e.time}</span></div>
+        <div class="mrow__subj">${esc(e.subject)}</div>
+        <div class="mrow__snip">${e.intro.replace(/<[^>]+>/g,'')}</div>
+      </div>
+      <span class="mrow__dot"></span>
+    </button>`).join('') : '<div style="padding:32px 20px;text-align:center;color:#5F6368;font-size:13px">No emails match this search.</div>';
+  $('#list').querySelectorAll('.mrow').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.i)));
+  $('#inboxCount').textContent=EMAILS.filter(email=>email.unread).length;
+}
+
+function emailBody(e){
+  const meta = e.meta.map(([k,v])=>`<div><b>${k} :</b> ${esc(v)}</div>`).join('');
+  let content;
+  if(e.policy){
+    content = `${meta}<div class="lep__notice"><strong>Inactive by default</strong><span>This confirmation records the policy configuration only. Activation remains a separate administrator action in Policy Management.</span></div><p class="lep__thanks">Thanks<br>Lepide Team</p>`;
+  } else if(e.none){
+    content = `<p class="lep__none">There are no inactive account(s) as per the defined criteria.</p>${meta}<p class="lep__thanks">Thanks<br>Lepide Team</p>`;
+  } else {
+    const thead = e.cols.map(([t,c])=>`<th class="th-${c}">${t}</th>`).join('');
+    const rows = ACC.map(a=>`<tr>${e.row(a).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('');
+    content = `${meta}<div class="lep__tblwrap"><table class="lep__tbl"><thead><tr>${thead}</tr></thead><tbody>${rows}</tbody></table></div><p class="lep__thanks">Thanks<br>Lepide Team</p>`;
+  }
+  return `<div class="lep">
+    <div class="lep__band">${e.band||META_HEAD}</div>
+    <h1 class="lep__h">${e.policy?'Policy saved':'Attention!'}</h1>
+    <p class="lep__intro">${e.intro}</p>
+    ${content}
+  </div>`;
+}
+
+function open(i){
+  const e=EMAILS[i]; e.unread=false;
+  $('#mail').classList.add('reading');
+  document.querySelectorAll('.mrow').forEach((b,j)=>{ b.classList.toggle('active',j===i); if(j===i) b.classList.remove('unread'); });
+  $('#read').scrollTop=0;
+  $('#read').innerHTML=`
+    <div class="read__subject">${esc(e.subject)} <span class="chip">External</span> <span class="chip chip--inbox">Inbox</span></div>
+    <div class="read__hdr">
+      <span class="read__av">${esc(e.avatar||'S')}</span>
+      <div class="read__who">
+        <div class="read__from"><b>${esc(e.from||'Simon')}</b> <span>&lt;${esc(e.sender||'Simon@lepidesoftware.onmicrosoft.com')}&gt;</span></div>
+        <div class="read__to">to me</div>
+      </div>
+      <div class="read__date">${e.date}
+        <svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 16.5 7.6 18.2l.9-5.5-4-3.9 5.5-.8L12 3Z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5M4 12h11a5 5 0 0 1 5 5v1"/></svg>
+      </div>
+    </div>
+    ${emailBody(e)}
+    <div class="read__actions">
+      <button class="read__btn"><svg viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5M4 12h11a5 5 0 0 1 5 5v1"/></svg> Reply</button>
+      <button class="read__btn"><svg viewBox="0 0 24 24"><path d="M15 17l5-5-5-5M20 12H9a5 5 0 0 0-5 5v1"/></svg> Forward</button>
+    </div>`;
+}
+
+renderList();
+/* open the alert named in ?type=, else the first (daily report) */
+const want=mailParams.get('type');
+const idx=Math.max(0, EMAILS.findIndex(e=>e.id===want));
+open(idx);
+$('.mail__search input').addEventListener('input',event=>renderList(event.target.value));
+document.querySelectorAll('[data-folder]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('[data-folder]').forEach(item=>item.classList.toggle('active',item===button));
+  const folder=button.dataset.folder;
+  if(folder==='inbox'){
+    renderList($('.mail__search input').value);
+    open(0);
+    return;
+  }
+  $('#list').innerHTML=`<div style="padding:32px 20px;text-align:center;color:#5F6368;font-size:13px">No messages in ${esc(folder)}.</div>`;
+  $('#read').innerHTML=`<div style="display:grid;place-items:center;min-height:60vh;color:#5F6368;font-size:14px">Select Inbox to return to AD Cleaner notifications.</div>`;
+  $('#mail').classList.remove('reading');
+}));
+$('#composeMail').addEventListener('click',()=>{
+  $('#mail').classList.add('reading');
+  $('#read').innerHTML=`<section class="compose-sheet" aria-labelledby="composeTitle">
+    <div class="compose-sheet__head"><span id="composeTitle">New message</span></div>
+    <div class="compose-sheet__row"><label for="composeTo">To</label><input id="composeTo" type="email" autocomplete="off"></div>
+    <div class="compose-sheet__row"><label for="composeSubject">Subject</label><input id="composeSubject" autocomplete="off"></div>
+    <textarea id="composeBody" aria-label="Message body"></textarea>
+    <div class="compose-sheet__foot"><button class="compose-sheet__send" id="sendMail" type="button">Send</button><span style="color:#5F6368;font-size:12px">Frontend preview</span></div>
+  </section>`;
+  setTimeout(()=>$('#composeTo').focus(),0);
+  $('#sendMail').addEventListener('click',()=>{
+    const recipient=$('#composeTo').value.trim();
+    if(!recipient||!recipient.includes('@')){ $('#composeTo').focus(); return; }
+    $('#sendMail').textContent='Sent';
+    $('#sendMail').disabled=true;
+  });
+});
+</script>
+<script src="lepidus-form-controls.js?v=20260726-5"></script>
+<script src="lepidus-product-polish.js?v=20260726-1"></script>
+</body>
+</html>

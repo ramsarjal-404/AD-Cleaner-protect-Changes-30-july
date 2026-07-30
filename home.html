@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lepide Data Security Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --navy:#1C4599;
+  --navy-600:#183A81;
+  --navy-800:#0A1959;
+  --accent:#2996D3;
+  --bg:#F5F7FD;
+  --card:#FFFFFF;
+  --line:#E6EAF4;
+  --ink:#1E2432;
+  --ink-2:#364765;
+  --slate:#5B6478;
+  --muted:#6B7488;
+  --muted-2:#8A93A6;
+  --red:#F94144;
+  --shadow-sm:0 1px 2px rgba(16,32,71,.04), 0 6px 18px rgba(16,32,71,.05);
+  --shadow-lg:0 10px 30px rgba(16,32,71,.13);
+  --radius:15px;
+  --topbar-h:64px;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Open Sans',system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+a{text-decoration:none;color:inherit}
+:focus-visible{outline:3px solid rgba(41,150,211,.65);outline-offset:3px;border-radius:12px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#d5dbe8;border-radius:10px;border:2px solid var(--bg)}
+
+/* ---------------- Top bar ---------------- */
+.topbar{
+  height:var(--topbar-h);background:var(--navy);
+  display:flex;align-items:center;gap:14px;padding:0 24px;
+  position:sticky;top:0;z-index:30;
+  box-shadow:0 1px 0 rgba(255,255,255,.08), 0 6px 20px rgba(10,25,89,.18);
+}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;padding:6px 8px;border-radius:12px;transition:background .16s}
+.brand:hover{background:rgba(255,255,255,.10)}
+.brand .mark{width:30px;height:30px;display:block}
+.brand .mark svg{width:100%;height:100%;display:block}
+.brand .mark svg path{fill:#fff}
+.brand .word{font-size:22px;font-weight:600;letter-spacing:.2px;line-height:1}
+.topbar .spacer{flex:1}
+.tb-btn{
+  width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#DDE6FF;
+  transition:background .16s,color .16s,transform .12s;
+}
+.tb-btn svg{width:19px;height:19px}
+.tb-btn svg [stroke]{stroke:currentColor}
+.tb-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+.tb-btn:active{transform:scale(.94)}
+.avatar{
+  width:34px;height:34px;border-radius:50%;background:#3D69B5;color:#fff;
+  font-weight:700;font-size:13px;letter-spacing:.3px;display:grid;place-items:center;
+  box-shadow:0 0 0 2px rgba(255,255,255,.25);transition:transform .12s;
+}
+.avatar:hover{transform:translateY(-1px)}
+
+/* ---------------- Canvas ---------------- */
+.canvas{
+  position:relative;overflow:hidden;min-height:calc(100vh - var(--topbar-h));
+  display:flex;align-items:center;
+}
+.hex{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.glow{
+  position:absolute;pointer-events:none;z-index:0;border-radius:50%;filter:blur(70px);
+}
+.glow.a{width:520px;height:520px;left:-180px;top:-220px;background:rgba(41,150,211,.10)}
+.glow.b{width:600px;height:600px;right:-220px;bottom:-260px;background:rgba(28,69,153,.08)}
+
+.wrap{position:relative;z-index:1;width:100%;max-width:1240px;margin:0 auto;padding:32px}
+
+/* ---------------- Hero ---------------- */
+.hero{max-width:none;margin:0 auto 34px;text-align:left}
+/* Brand-led lockup: the mark leads in the brand navy, the descriptor steps
+   back to neutral slate. 700 rather than 800 — Open Sans ExtraBold thickens
+   its terminals at display size; heavier and larger both want tighter tracking. */
+h1{
+  margin:0 0 12px;font-size:42px;line-height:1.1;font-weight:700;color:var(--slate);letter-spacing:-.025em;
+}
+h1 .hl{color:var(--navy);font-weight:800}
+/* The title may run the full 640px; the reading line may not. This cap holds
+   the lede at 61 characters — inside the comfortable 45–75 band — with enough
+   headroom that it still sits on one line while the webfont is still loading
+   and the wider fallback is being rendered. */
+.lede{margin:0;font-size:16px;line-height:1.6;color:var(--slate);max-width:32em}
+
+/* ---------------- Grid ----------------
+   Each section owns a column count that divides its tiles exactly, so no row
+   ever ends in an orphan. Workspace tiles are wider on purpose — three of them
+   read as a feature row rather than a short second row of modules. */
+.sec{margin-bottom:28px}
+.section-title{margin:0 0 12px;font-size:20px;line-height:28px;font-weight:600;color:var(--slate)}
+.grid{display:grid;gap:18px}
+.grid-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1180px){.grid-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){
+  .grid-5,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* an odd-numbered last tile would sit alone on its row — let it take the row instead */
+  .grid>.tile:last-child:nth-child(odd){grid-column:span 2}
+}
+@media(max-width:600px){
+  .grid-5,.grid-3{grid-template-columns:1fr}
+  /* the orphan span above is still in scope here; left on, it would force a
+     phantom implicit column and split the single-column row in two. Must
+     repeat the full selector — a shorter one loses on specificity. */
+  .grid>.tile:last-child:nth-child(odd){grid-column:auto}
+}
+
+/* Inline header: chip and title share a row, description runs full width
+   beneath. Grid rather than a column flex, so the two things you actually scan
+   — glyph and name — sit on one line and the eye makes a single stop.
+   .aura, .tag and .arrow are absolutely positioned, so they stay out of it. */
+.tile{
+  position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 20px 20px;min-height:160px;
+  display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ico title" "desc desc";
+  align-items:center;align-content:start;column-gap:13px;row-gap:14px;
+  box-shadow:var(--shadow-sm);overflow:hidden;
+  transition:transform .18s cubic-bezier(.3,1,.4,1), box-shadow .18s, border-color .18s;
+}
+.tile::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,var(--navy),var(--accent));
+  transform:scaleX(0);transform-origin:left;transition:transform .26s cubic-bezier(.3,1,.4,1);
+}
+.tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:#D3DDF3}
+.tile:hover::before{transform:scaleX(1)}
+.tile:active{transform:translateY(-1px)}
+
+/* A tinted chip, not a solid disc. Eight solid navy circles at 52px were the
+   loudest thing on a page of white cards and outweighed the titles they exist
+   to serve; the tint keeps the brand and hands the weight back to the words. */
+.ico{
+  --ico-bg:#E4EDFF;
+  grid-area:ico;
+  width:40px;height:40px;border-radius:11px;background:var(--ico-bg);color:var(--navy);
+  display:grid;place-items:center;flex:0 0 auto;
+  transition:transform .22s cubic-bezier(.3,1,.4,1), background .22s;
+}
+.ico svg{width:20px;height:20px;display:block}
+.ico svg [stroke="black"]{stroke:currentColor}
+.ico svg [fill="black"]{fill:currentColor}
+.ico svg [stroke="white"]{stroke:var(--ico-bg)}
+.tile:hover .ico{transform:scale(1.06) rotate(-3deg);background:#D6E3FF}
+
+.tile h3{grid-area:title;margin:0;font-size:17px;font-weight:700;color:var(--navy);letter-spacing:-.1px}
+.tile p{grid-area:desc;margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.arrow{
+  position:absolute;right:18px;bottom:18px;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;background:#EAF0FF;color:var(--navy);
+  opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s;
+}
+.arrow svg{width:13px;height:13px}
+.tile:hover .arrow,.tile:focus-visible .arrow{opacity:1;transform:none}
+
+/* AI tile — "Opal". The one deliberate accent, and deliberately *light*: a
+   tinted near-white that separates from the plain white tiles by colour and
+   motion rather than by weight, so it can't read as a disabled dark slab on
+   an otherwise airy page. Three slow blurred blobs drift across it in cyan,
+   violet and mint. */
+/* Two-tone: pure white under the chip and the copy, tinting only as it travels
+   right into the empty half of the card. The text keeps a white backing while
+   the tile still reads as coloured next to its white neighbours — and the tint
+   lands exactly where the card had nothing in it. */
+.tile.ai{
+  background:linear-gradient(108deg,#FFFFFF 0%,#FFFFFF 26%,#EFE9FF 66%,#DFF1FF 100%);
+  border-color:#E3E1F5;isolation:isolate;
+}
+.tile.ai:hover{border-color:#D6CFF5}
+.tile.ai::before{background:linear-gradient(90deg,#8B5CF6,#2996D3);z-index:2}
+.aura{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+/* `multiply`, not `screen`: a light card has to be tinted by darkening toward
+   a hue — screen would only wash it back out to white. */
+.aura i{
+  position:absolute;display:block;border-radius:50%;opacity:.42;
+  filter:blur(30px);mix-blend-mode:multiply;will-change:transform;
+}
+/* three different durations, so the loops never resync into a visible pulse */
+.aura i:nth-child(1){
+  width:62%;height:150%;left:-8%;top:-28%;
+  background:radial-gradient(circle at 50% 50%,#7CC8F0 0%,rgba(124,200,240,0) 70%);
+}
+.aura i:nth-child(2){
+  width:58%;height:140%;right:-6%;top:-20%;
+  background:radial-gradient(circle at 50% 50%,#B79BF2 0%,rgba(183,155,242,0) 70%);
+}
+.aura i:nth-child(3){
+  width:66%;height:130%;left:26%;bottom:-34%;
+  background:radial-gradient(circle at 50% 50%,#8FD8CE 0%,rgba(143,216,206,0) 70%);
+}
+/* travel is wide enough to actually re-colour a given corner over the cycle —
+   a few percent just reads as a flat card */
+@keyframes aura-1{from{transform:translate3d(-14%,-10%,0) scale(1)}  to{transform:translate3d(38%,22%,0) scale(1.35)}}
+@keyframes aura-2{from{transform:translate3d(20%,14%,0) scale(1.05)} to{transform:translate3d(-34%,-18%,0) scale(1.4)}}
+@keyframes aura-3{from{transform:translate3d(10%,20%,0) scale(1.25)} to{transform:translate3d(-30%,-16%,0) scale(.95)}}
+/* a soft scrim on the text side, so legibility never depends on where the
+   blobs happen to be in their cycle. Light card, so it lifts toward white
+   rather than down toward ink. */
+.aura::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(102deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.15) 55%,rgba(255,255,255,0) 100%);
+}
+/* static content must be positioned to paint above the aura. .arrow and .tag
+   are deliberately excluded — they are already absolutely positioned, and
+   forcing position:relative here would unpin them from the card's corners. */
+.tile.ai>.ico,.tile.ai>h3,.tile.ai>p{position:relative;z-index:1}
+/* the icon circle and title now inherit the standard navy-on-light treatment,
+   so the AI card needs no overrides for them — only the body copy is nudged
+   darker to hold up over the tint. */
+.tile.ai p{color:#5D667C}
+/* back to a plain violet tint — nothing sits under these now that the orb has
+   moved into the icon */
+.tile.ai .arrow{background:rgba(139,92,246,.16);color:#5B3FC4}
+
+/* ---------------- Voice orb, as the icon's outer circle ----------------
+   Every blur and shadow radius below is the original 240px orb's value scaled
+   by 52/240 — at full size they would smear a 52px sphere into a flat blob.
+   The orb sits inside .ico; only the glyph stays in flow, so it centres. */
+/* the orb's own ramp repeated behind it: orb-breathe scales the sphere to .985
+   and morphs its radius, so it briefly shrinks inside this circle. With no
+   backing, the card's lavender showed through the rim as a purple fringe that
+   pulsed on the breathe cycle. Now any gap reveals the same blue. */
+/* stays a circle while the other seven are chips — it is a sphere, and a
+   sphere clipped into a rounded square reads as a mistake. The one live icon
+   being the one round icon is the point. */
+.ico--orb{
+  position:relative;border-radius:50%;
+  background:linear-gradient(145deg,#dffcff 0%,#eafdf6 31%,#73d6ff 52%,#038cff 100%);
+  box-shadow:0 6px 16px rgba(4,144,255,.34);
+}
+.tile.ai:hover .ico{background:linear-gradient(145deg,#dffcff 0%,#eafdf6 31%,#73d6ff 52%,#038cff 100%)}
+/* brand navy glyph. Its own halo is now white rather than navy — a dark glyph
+   needs lifting off the orb's deep-blue lower half, not off its pale top. */
+.ico--orb{color:#1C4599}
+.ico--orb>svg{
+  position:relative;z-index:2;
+  filter:drop-shadow(0 1px 1.5px rgba(255,255,255,.7)) drop-shadow(0 0 5px rgba(255,255,255,.55));
+}
+.ico--orb .orb{
+  position:absolute;inset:-1px;display:block;border-radius:50%;overflow:hidden;z-index:0;
+  filter:blur(.2px) saturate(1.18);transform:translateZ(0);
+  background:
+    radial-gradient(circle at 54% 18%, rgba(255,255,238,.96) 0 8%, transparent 28%),
+    radial-gradient(circle at 30% 34%, rgba(226,255,245,.9) 0 18%, transparent 45%),
+    radial-gradient(circle at 62% 78%, rgba(0,125,255,1) 0 34%, transparent 62%),
+    radial-gradient(circle at 20% 84%, rgba(0,142,255,.95) 0 25%, transparent 55%),
+    linear-gradient(145deg,#dffcff 0%,#eafdf6 31%,#73d6ff 52%,#038cff 100%);
+  box-shadow:
+    inset 0 4px 8px rgba(255,255,255,.72),
+    inset 0 -7px 12px rgba(0,116,255,.48);
+}
+.ico--orb .orb::before,.ico--orb .orb::after{
+  content:"";position:absolute;inset:-32%;border-radius:42% 58% 48% 52%;
+  opacity:.78;mix-blend-mode:soft-light;filter:blur(3px);
+}
+.ico--orb .orb::before{
+  background:conic-gradient(from 80deg,
+    rgba(255,255,255,.86),rgba(184,255,241,.88),rgba(42,169,255,.9),
+    rgba(245,255,220,.78),rgba(255,255,255,.86));
+}
+.ico--orb .orb::after{
+  background:
+    radial-gradient(ellipse at 22% 45%, rgba(255,255,255,.9) 0 9%, transparent 30%),
+    radial-gradient(ellipse at 70% 58%, rgba(88,212,255,.95) 0 16%, transparent 46%),
+    radial-gradient(ellipse at 44% 78%, rgba(0,99,255,.9) 0 25%, transparent 58%);
+}
+.ico--orb .liquid-layer{
+  position:absolute;display:block;inset:-18%;border-radius:48% 52% 44% 56%;
+  filter:blur(4px);opacity:.66;mix-blend-mode:screen;
+  background:linear-gradient(115deg,transparent 14%,rgba(255,255,236,.85) 30%,
+    rgba(196,255,246,.78) 43%,rgba(49,171,255,.7) 60%,transparent 78%);
+}
+.ico--orb .orb-glow{
+  position:absolute;display:block;inset:-5px;border-radius:50%;z-index:0;
+  background:radial-gradient(circle,rgba(0,145,255,.26),transparent 68%);
+  filter:blur(5px);opacity:.75;
+}
+@keyframes orb-breathe{0%,100%{transform:scale(1);border-radius:50%}35%{transform:scale(1.045);border-radius:48% 52% 51% 49%}70%{transform:scale(.985);border-radius:52% 48% 49% 51%}}
+@keyframes orb-swirl-1{0%{transform:rotate(0deg) translate(-4%,-3%) scale(1)}50%{transform:rotate(155deg) translate(4%,6%) scale(1.12)}100%{transform:rotate(360deg) translate(-4%,-3%) scale(1)}}
+@keyframes orb-swirl-2{0%{transform:rotate(0deg) translate(3%,4%) scale(1.08)}50%{transform:rotate(-120deg) translate(-5%,2%) scale(.95)}100%{transform:rotate(-360deg) translate(3%,4%) scale(1.08)}}
+@keyframes orb-liquid{0%,100%{transform:translate(-8%,-3%) rotate(8deg) scale(1)}50%{transform:translate(8%,7%) rotate(-12deg) scale(1.18)}}
+@keyframes orb-glow-pulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:.9;transform:scale(1.1)}}
+.tile.ai .tag{
+  position:absolute;top:16px;right:16px;font-family:'Open Sans',sans-serif;font-size:12px;font-weight:600;
+  letter-spacing:.7px;color:#5B3FC4;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.30);
+  border-radius:20px;padding:3px 9px;
+}
+
+/* toast */
+.toast{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#141B2E;color:#fff;padding:11px 20px;border-radius:30px;font-size:13px;font-weight:600;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transition:.25s;z-index:90;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:820px){
+  .wrap{padding:30px 20px 48px}
+  h1{font-size:30px}
+}
+@media(max-width:600px){
+  .tile{min-height:0;padding-bottom:22px}
+}
+/* no hover to reveal the affordance on touch, so show it outright */
+@media(hover:none){
+  .arrow{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  /* iteration-count matters as much as duration here: a .01ms loop left on
+     `infinite alternate` would strobe rather than stop. */
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .aura i{animation:none!important}
+}
+</style>
+<link rel="stylesheet" href="lepidus-product-polish.css?v=20260726-1">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="home.html" aria-label="Lepide home">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 49 49" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.2615 3.31445C12.627 3.44802 13.1673 4.92092 13.3454 5.33543L14.5494 8.1103L18.9486 18.2307L20.2913 21.3349C20.5439 21.9145 20.8581 22.682 21.1649 23.216C18.3854 23.1598 15.5812 23.2309 12.802 23.2007L12.6923 23.1939C12.4534 23.0576 10.5273 18.4057 10.2672 17.8012L6.17776 8.40519C5.46047 6.76452 4.72142 4.96106 3.96265 3.3555C4.7272 3.29014 6.03557 3.32966 6.82552 3.33042C8.63751 3.34017 10.4496 3.33485 12.2615 3.31445Z" fill="#2996D3"/><path d="M29.1028 3.34792C30.8256 3.28068 32.5826 3.35914 34.3165 3.33173C34.6866 3.32587 37.455 3.23796 37.5821 3.46679C37.9367 4.1052 38.3336 5.108 38.628 5.79212L40.5119 10.1314C42.334 14.3772 44.2634 18.6407 46.0542 22.9052C46.1249 23.0736 46.1225 23.0629 46.0966 23.2395C45.6518 23.1674 43.8579 23.197 43.3406 23.1969C41.4734 23.1921 39.606 23.1971 37.7388 23.2117C37.1569 22.1194 36.5514 20.5443 36.0331 19.3562L32.6422 11.5536L30.0055 5.50614C29.8671 5.18759 29.1279 3.55488 29.1028 3.34792Z" fill="#2996D3"/><path d="M16.5488 3.34722C18.2151 3.28242 20.043 3.36215 21.7255 3.3314C22.2986 3.32093 24.4814 3.29072 24.9383 3.37642C25.4263 3.97462 26.6296 7.05449 27.0077 7.91731L31.3158 17.8506C31.6231 18.5618 33.5914 22.8401 33.6065 23.2104C30.7755 23.1924 27.9445 23.1922 25.1135 23.2099C25.009 22.7787 24.517 21.7281 24.3162 21.2745C23.8916 20.3145 23.4731 19.3518 23.0605 18.3866L17.8749 6.43626C17.6831 5.98374 16.5872 3.60458 16.5488 3.34722Z" fill="#2996D3"/><path d="M4.01288 26.1863C4.9509 26.221 6.01806 26.1988 6.96366 26.1998L12.4359 26.1889C13.2972 27.8958 14.208 30.1573 14.9738 31.9446L18.376 39.7677L20.1963 43.9547C20.3686 44.3415 21.0247 45.7138 21.1026 46.0087C18.2604 46.0405 15.4093 45.993 12.5663 46.0309C12.4843 45.6922 12.0307 44.7148 11.873 44.3528L10.421 41.015L5.23578 29.1014C5.0777 28.7399 4.0195 26.3938 4.01288 26.1863Z" fill="#2996D3"/><path d="M29.094 26.1916C31.8621 26.2399 34.7603 26.2038 37.5356 26.1892C38.0332 27.203 38.4107 28.1521 38.8637 29.1782L42.3211 37.1314C43.2005 39.1093 44.0613 41.0954 44.9035 43.0894C45.2779 43.9576 45.8848 45.1548 46.1632 46.0311C45.0741 45.9886 43.8195 46.0152 42.7175 46.0153C41.0345 46.0092 39.3515 46.0151 37.6685 46.0329C37.5727 45.6487 37.0777 44.6129 36.8926 44.1906L35.3879 40.7257L30.5817 29.6521C30.3776 29.1881 29.1287 26.5008 29.094 26.1916Z" fill="#2996D3"/><path d="M16.5668 26.1489C16.9923 26.2291 18.3405 26.2015 18.8322 26.2017L23.1847 26.1945C23.6967 26.1907 24.414 26.1533 24.9079 26.2341C24.9986 26.249 25.2406 26.6862 25.2929 26.8045C25.959 28.3114 26.6093 29.8375 27.2668 31.3472L31.962 42.1298C32.5192 43.3817 33.0407 44.7858 33.6668 45.9944C33.2779 46.0511 31.4211 46.0185 30.9602 46.0183C29.018 46.0114 27.0758 46.015 25.1336 46.0291C24.5655 44.5099 23.5807 42.4362 22.9115 40.8931L18.2363 30.1225C18.0186 29.6187 16.607 26.4992 16.5668 26.1489Z" fill="#2996D3"/></svg>
+    </span>
+    <span class="word">Lepide</span>
+  </a>
+  <div class="spacer"></div>
+  <button class="tb-btn" id="gearBtn" title="Settings" aria-label="Settings">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M9.671 4.13591C9.7261 3.55625 9.99533 3.01795 10.4261 2.62619C10.8569 2.23442 11.4182 2.01733 12.0005 2.01733C12.5828 2.01733 13.1441 2.23442 13.5749 2.62619C14.0057 3.01795 14.2749 3.55625 14.33 4.13591C14.3631 4.51036 14.486 4.87133 14.6881 5.18825C14.8903 5.50517 15.1659 5.76872 15.4915 5.95658C15.8171 6.14445 16.1831 6.25111 16.5587 6.26753C16.9343 6.28395 17.3082 6.20964 17.649 6.05091C18.1781 5.81069 18.7777 5.77593 19.331 5.95339C19.8843 6.13086 20.3518 6.50786 20.6425 7.01101C20.9332 7.51417 21.0263 8.10748 20.9036 8.67548C20.781 9.24348 20.4514 9.74552 19.979 10.0839C19.6714 10.2998 19.4203 10.5865 19.2469 10.9199C19.0736 11.2533 18.983 11.6236 18.983 11.9994C18.983 12.3752 19.0736 12.7455 19.2469 13.0789C19.4203 13.4123 19.6714 13.6991 19.979 13.9149C20.4514 14.2533 20.781 14.7553 20.9036 15.3233C21.0263 15.8913 20.9332 16.4846 20.6425 16.9878C20.3518 17.491 19.8843 17.868 19.331 18.0454C18.7777 18.2229 18.1781 18.1881 17.649 17.9479C17.3082 17.7892 16.9343 17.7149 16.5587 17.7313C16.1831 17.7477 15.8171 17.8544 15.4915 18.0422C15.1659 18.2301 14.8903 18.4936 14.6881 18.8106C14.486 19.1275 14.3631 19.4885 14.33 19.8629C14.2749 20.4426 14.0057 20.9809 13.5749 21.3726C13.1441 21.7644 12.5828 21.9815 12.0005 21.9815C11.4182 21.9815 10.8569 21.7644 10.4261 21.3726C9.99533 20.9809 9.7261 20.4426 9.671 19.8629C9.63794 19.4883 9.5151 19.1272 9.31286 18.8102C9.11063 18.4931 8.83497 18.2295 8.50923 18.0416C8.18349 17.8537 7.81727 17.7471 7.44158 17.7308C7.06589 17.7145 6.6918 17.789 6.351 17.9479C5.82189 18.1881 5.22233 18.2229 4.669 18.0454C4.11567 17.868 3.64817 17.491 3.35748 16.9878C3.06679 16.4846 2.97371 15.8913 3.09636 15.3233C3.219 14.7553 3.5486 14.2533 4.021 13.9149C4.32862 13.6991 4.57973 13.4123 4.75309 13.0789C4.92645 12.7455 5.01695 12.3752 5.01695 11.9994C5.01695 11.6236 4.92645 11.2533 4.75309 10.9199C4.57973 10.5865 4.32862 10.2998 4.021 10.0839C3.54926 9.74535 3.22025 9.2435 3.0979 8.67589C2.97555 8.10828 3.06861 7.51545 3.35898 7.01262C3.64936 6.50979 4.11631 6.13288 4.66909 5.95515C5.22187 5.77741 5.82098 5.81154 6.35 6.05091C6.69076 6.20964 7.06474 6.28395 7.4403 6.26753C7.81586 6.25111 8.18193 6.14445 8.50754 5.95658C8.83314 5.76872 9.10869 5.50517 9.31086 5.18825C9.51304 4.87133 9.63588 4.51036 9.669 4.13591" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" stroke="currentColor" stroke-width="1.7"/></svg>
+  </button>
+  <button class="avatar" id="avatar" title="Ramsarjal">AC</button>
+</header>
+
+<div class="canvas">
+  <svg class="hex" id="hex" aria-hidden="true"></svg>
+  <div class="glow a"></div>
+  <div class="glow b"></div>
+
+  <div class="wrap">
+    <div class="hero">
+      <h1><span class="hl">Lepide</span> Data Security Platform</h1>
+    </div>
+
+    <section class="sec" id="sec-security">
+      <div class="grid grid-5"></div>
+    </section>
+
+    <section class="sec" id="sec-workspace">
+      <div class="grid grid-3"></div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=(s,e=document)=>e.querySelector(s);
+
+/* ---------- brand icons (from Leftbar Icons) ---------- */
+const ICON={
+'Auditor':'<svg viewBox="0 0 24 24" fill="none"><path d="M7.99998 13.9999L7.64298 15.7839C7.33498 17.3239 7.18097 18.0939 6.62797 18.5469C6.07498 18.9999 5.29098 18.9999 3.72098 18.9999H1.99998M1.99998 16.9999V20.9999M16.951 11.5079L21.203 11.5409C21.3276 11.5423 21.4502 11.5728 21.561 11.6299C21.7517 11.7299 21.8954 11.9009 21.961 12.106C22.0267 12.3111 22.0091 12.5337 21.912 12.7259L19.486 17.5549C19.4251 17.6784 19.3333 17.784 19.2196 17.8616C19.1058 17.9391 18.9739 17.9859 18.8367 17.9973C18.6995 18.0088 18.5617 17.9846 18.4366 17.9271C18.3116 17.8695 18.2035 17.7806 18.123 17.6689L15.599 14.1999M13.018 10.4649L12.962 10.5769M15.149 15.0969L17.403 10.6109C17.6421 10.1357 17.6852 9.58559 17.5228 9.07896C17.3605 8.57233 17.0058 8.14967 16.535 7.90192L7.68498 3.32992C7.33582 3.15035 6.95443 3.04204 6.56301 3.01129C6.17159 2.98054 5.77797 3.02797 5.40505 3.15081C5.03214 3.27366 4.68739 3.46947 4.39089 3.72684C4.09438 3.98421 3.85204 4.29799 3.67798 4.64992L2.32498 7.34192C1.57798 8.82892 2.16098 10.6479 3.62698 11.4059L12.476 15.9779C13.453 16.4829 14.649 16.0879 15.148 15.0979M13.073 10.3539C13.1319 10.3847 13.1764 10.4373 13.1967 10.5006C13.2171 10.5638 13.2118 10.6326 13.182 10.6919C13.1674 10.7212 13.1472 10.7474 13.1225 10.7688C13.0978 10.7902 13.069 10.8065 13.038 10.8168C13.0069 10.827 12.9741 10.8309 12.9415 10.8284C12.9089 10.8259 12.8771 10.8169 12.848 10.8019C12.7892 10.771 12.745 10.7183 12.7246 10.6551C12.7042 10.592 12.7094 10.5233 12.739 10.4639C12.7535 10.4346 12.7737 10.4085 12.7985 10.3871C12.8232 10.3656 12.8519 10.3493 12.883 10.3391C12.9141 10.3289 12.9468 10.3249 12.9795 10.3274C13.0121 10.33 13.0439 10.339 13.073 10.3539Z" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+'Detect':'<svg viewBox="0 0 24 24" fill="none"><path d="M2 12H5M19 12H22M12 22V19M12 5V2" stroke="black" stroke-width="1.5" stroke-linecap="round"/><path d="M10 12H14M12 14V10" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 3.33801C8.51945 2.45874 10.2445 1.99712 12 2.00001C17.523 2.00001 22 6.47701 22 12C22 17.523 17.523 22 12 22C6.477 22 2 17.523 2 12C2 10.179 2.487 8.47001 3.338 7.00001" stroke="black" stroke-width="1.5" stroke-linecap="round"/></svg>',
+'Trust':'<svg viewBox="0 0 24 24" fill="none"><path d="M7.48487 11.197L10.3637 14.0758L15.4015 9.03788M3.16669 4V13.3561C3.16669 15.4557 4.00076 17.4693 5.48543 18.954C6.97009 20.4387 8.98372 21.2727 11.0834 21.2727C13.183 21.2727 15.1966 20.4387 16.6813 18.954C18.1659 17.4693 19 15.4557 19 13.3561V4H3.16669Z" stroke="black" stroke-width="1.43939"/></svg>',
+'Protect':'<svg viewBox="0 0 24 24" fill="none"><path d="M8.75781 3.9502L8.77246 3.96484L12.0732 7.34961H18.6846C19.5775 7.34971 20.4334 7.71428 21.0645 8.36133C21.6954 9.00836 22.0498 9.88533 22.0498 10.7998V17.5996C22.0498 18.5142 21.6955 19.392 21.0645 20.0391C20.4334 20.6861 19.5775 21.0497 18.6846 21.0498H4.31543C3.42252 21.0497 2.56656 20.6861 1.93555 20.0391C1.30448 19.392 0.950195 18.5142 0.950195 17.5996V7.40039C0.950195 6.48579 1.30448 5.60803 1.93555 4.96094C2.56656 4.31394 3.42252 3.95029 4.31543 3.9502H8.75781ZM4.31543 5.18359C3.74296 5.18369 3.19328 5.41655 2.78809 5.83203C2.38286 6.24763 2.15527 6.81217 2.15527 7.40039V17.5996C2.15527 18.1878 2.38286 18.7524 2.78809 19.168C3.19328 19.5835 3.74296 19.8163 4.31543 19.8164H18.6846C19.257 19.8163 19.8067 19.5835 20.2119 19.168C20.6171 18.7524 20.8447 18.1878 20.8447 17.5996V10.7998C20.8447 10.2117 20.617 9.64796 20.2119 9.23242C19.8067 8.81694 19.257 8.58311 18.6846 8.58301H11.5781L11.5635 8.56836L8.26367 5.18359H4.31543Z" fill="black" stroke="black" stroke-width="0.1"/><path d="M6.90909 13.9167L8.18182 15.0833L10.4091 13.0417M5 11V14.7917C5 15.6426 5.36875 16.4586 6.02513 17.0603C6.6815 17.662 7.57174 18 8.5 18C9.42826 18 10.3185 17.662 10.9749 17.0603C11.6313 16.4586 12 15.6426 12 14.7917V11H5Z" stroke="black" stroke-width="0.9"/></svg>',
+'Identify':'<svg viewBox="0 0 24 24" fill="none"><path d="M12.3726 4.62671C14.0928 4.62671 15.5082 6.04841 15.5084 7.82788C15.5084 9.60746 14.0928 11.03 12.3726 11.03C10.6525 11.0299 9.23785 9.60739 9.23785 7.82788C9.23798 6.04848 10.6526 4.62682 12.3726 4.62671Z" stroke="black" stroke-width="1.4"/><path d="M19.0839 19.5328C19.0839 15.7619 16.079 14.6558 12.3724 14.6558C8.66568 14.6558 5.66083 15.7619 5.66083 19.5328" stroke="black" stroke-width="1.4"/><path d="M8.75274 1.97534H5C3.89543 1.97534 3 2.87077 3 3.97534V10.217C3 11.3216 3.89543 12.217 5 12.217H7.31456" stroke="black" stroke-width="1.4"/><path d="M16.2473 1.97534H20C21.1046 1.97534 22 2.87077 22 3.97534V10.217C22 11.3216 21.1046 12.217 20 12.217H17.6854" stroke="black" stroke-width="1.4"/></svg>',
+'My Lepide':'<svg viewBox="0 0 24 24" fill="none"><path d="M4.64453 1.59961H5.89258C6.17611 1.59978 6.4252 1.78812 6.50391 2.06055L8.62109 9.38574C8.73877 9.79305 8.43276 10.2002 8.00879 10.2002H6.76172C6.47803 10.2002 6.22816 10.0118 6.14941 9.73926L4.0332 2.41406C3.91556 2.00688 4.22078 1.59987 4.64453 1.59961Z" stroke="black" stroke-width="1.2"/><path d="M4.64453 12.7998H5.89258C6.17611 12.8 6.4252 12.9883 6.50391 13.2607L8.62109 20.5859C8.73877 20.9932 8.43276 21.4004 8.00879 21.4004H6.76172C6.47803 21.4004 6.22816 21.212 6.14941 20.9395L4.0332 13.6143C3.91556 13.2071 4.22078 12.8001 4.64453 12.7998Z" stroke="black" stroke-width="1.2"/><path d="M10.1679 1.59961H11.54C11.8214 1.59976 12.0697 1.78506 12.1503 2.05469L14.3398 9.38086C14.4615 9.78919 14.1556 10.2001 13.7294 10.2002H12.3574C12.0758 10.2002 11.8276 10.0149 11.747 9.74512L9.55756 2.41895C9.43569 2.0105 9.74161 1.59961 10.1679 1.59961Z" stroke="black" stroke-width="1.2"/><path d="M10.1678 12.7998H11.5399C11.8212 12.8 12.0696 12.9853 12.1502 13.2549L14.3397 20.5811C14.4614 20.9894 14.1554 21.4003 13.7293 21.4004H12.3572C12.0757 21.4004 11.8275 21.215 11.7469 20.9453L9.55743 13.6191C9.43556 13.2107 9.74149 12.7998 10.1678 12.7998Z" stroke="black" stroke-width="1.2"/><path d="M15.4452 1.59961H16.8173C17.0986 1.59976 17.347 1.78506 17.4276 2.05469L19.6171 9.38086C19.7388 9.78919 19.4328 10.2001 19.0067 10.2002H17.6346C17.3531 10.2002 17.1049 10.0149 17.0243 9.74512L14.8348 2.41895C14.713 2.0105 15.0189 1.59961 15.4452 1.59961Z" stroke="black" stroke-width="1.2"/><path d="M15.4452 12.7998H16.8173C17.0986 12.8 17.347 12.9853 17.4276 13.2549L19.6171 20.5811C19.7388 20.9894 19.4328 21.4003 19.0067 21.4004H17.6346C17.3531 21.4004 17.1049 21.2151 17.0243 20.9453L14.8348 13.6191C14.713 13.2107 15.0189 12.7998 15.4452 12.7998Z" stroke="black" stroke-width="1.2"/></svg>',
+'Dashboards':'<svg viewBox="0 0 24 24" fill="none"><path d="M8.4 3H5.6C5.17565 3 4.76869 3.16857 4.46863 3.46863C4.16857 3.76869 4 4.17565 4 4.6V9.4C4 9.61011 4.04139 9.81817 4.12179 10.0123C4.2022 10.2064 4.32006 10.3828 4.46863 10.5314C4.6172 10.6799 4.79359 10.7978 4.98771 10.8782C5.18183 10.9586 5.38988 11 5.6 11H8.4C8.61011 11 8.81817 10.9586 9.01229 10.8782C9.20641 10.7978 9.3828 10.6799 9.53137 10.5314C9.67994 10.3828 9.7978 10.2064 9.87821 10.0123C9.95861 9.81817 10 9.61011 10 9.4V4.6C10 4.17565 9.83143 3.76869 9.53137 3.46863C9.23131 3.16857 8.82435 3 8.4 3ZM8.4 15H5.6C5.17565 15 4.76869 15.1686 4.46863 15.4686C4.16857 15.7687 4 16.1757 4 16.6V19.4C4 19.8243 4.16857 20.2313 4.46863 20.5314C4.76869 20.8314 5.17565 21 5.6 21H8.4C8.82435 21 9.23131 20.8314 9.53137 20.5314C9.83143 20.2313 10 19.8243 10 19.4V16.6C10 16.1757 9.83143 15.7687 9.53137 15.4686C9.23131 15.1686 8.82435 15 8.4 15ZM18.4 3H15.6C15.1757 3 14.7687 3.16857 14.4686 3.46863C14.1686 3.76869 14 4.17565 14 4.6V7.4C14 7.82435 14.1686 8.23131 14.4686 8.53137C14.7687 8.83143 15.1757 9 15.6 9H18.4C18.8243 9 19.2313 8.83143 19.5314 8.53137C19.8314 8.23131 20 7.82435 20 7.4V4.6C20 4.17565 19.8314 3.76869 19.5314 3.46863C19.2313 3.16857 18.8243 3 18.4 3ZM18.4 13H15.6C15.1757 13 14.7687 13.1686 14.4686 13.4686C14.1686 13.7687 14 14.1757 14 14.6V19.4C14 19.8243 14.1686 20.2313 14.4686 20.5314C14.7687 20.8314 15.1757 21 15.6 21H18.4C18.8243 21 19.2313 20.8314 19.5314 20.5314C19.8314 20.2313 20 19.8243 20 19.4V14.6C20 14.1757 19.8314 13.7687 19.5314 13.4686C19.2313 13.1686 18.8243 13 18.4 13Z" stroke="black" stroke-width="1.5" stroke-miterlimit="10" stroke-linejoin="round"/></svg>',
+'Lepide AI':'<svg viewBox="0 0 24 24" fill="none"><path d="M19.1174 3.88325C20.1084 4.8743 20.3662 6.60104 19.7389 8.76809C19.1186 10.9108 17.6644 13.334 15.499 15.4994C13.3336 17.6648 10.9104 19.119 8.76769 19.7393C6.60061 20.3666 4.87391 20.1089 3.88285 19.1178C2.8918 18.1268 2.63408 16.4001 3.26137 14.233C3.88163 12.0903 5.33582 9.66708 7.50125 7.50165C9.66667 5.33624 12.0899 3.88203 14.2326 3.26177C16.3996 2.6345 18.1264 2.89221 19.1174 3.88325Z" stroke="black" stroke-width="1.24999"/><path d="M3.88307 3.88295C4.87412 2.89192 6.60086 2.6342 8.76791 3.26147C10.9106 3.88173 13.3338 5.33594 15.4992 7.50135C17.6647 9.66678 19.1189 12.09 19.7391 14.2327C20.3664 16.3998 20.1087 18.1265 19.1176 19.1175C18.1266 20.1086 16.3999 20.3663 14.2328 19.739C12.0901 19.1187 9.66689 17.6645 7.50147 15.4991C5.33606 13.3337 3.88185 10.9105 3.26159 8.76779C2.63432 6.60074 2.89203 4.874 3.88307 3.88295Z" stroke="black" stroke-width="1.24999"/><path d="M9.12494 8.64575H10.2579L11.0972 11.4069H9.96418L9.12494 8.64575Z" fill="black"/><path d="M9.12494 11.8013H10.2579L11.0972 14.5624H9.96418L9.12494 11.8013Z" fill="black"/><path d="M10.704 8.64575H11.7992L12.6105 11.4069H11.5153L10.704 8.64575Z" fill="black"/><path d="M10.704 11.8013H11.7992L12.6105 14.5624H11.5153L10.704 11.8013Z" fill="black"/><path d="M12.215 8.64575H13.348L14.1873 11.4069H13.0543L12.215 8.64575Z" fill="black"/><path d="M12.215 11.8013H13.348L14.1873 14.5624H13.0543L12.215 11.8013Z" fill="black"/></svg>'
+};
+
+/* ---------- modules ---------- */
+const MODULES=[
+  {grp:'Security modules',name:'Auditor',   desc:'Track user interactions to sensitive data and key infrastructure.'},
+  {grp:'Security modules',name:'Identify',  desc:'Discover and classify sensitive data based on risk and value.'},
+  {grp:'Security modules',name:'Protect',   desc:'Identify and adjust overly permissive file or folder access.'},
+  {grp:'Security modules',name:'Trust',     desc:'Identify permission changes and users with privileged access.'},
+  {grp:'Security modules',name:'Detect',    desc:'Detect and respond to threats with anomaly detection and alerts.'},
+  {grp:'Workspace',       name:'My Lepide', desc:'A collection of all of your favourite reports.'},
+  {grp:'Workspace',       name:'Dashboards',desc:'Visual overviews of data security metrics across your estate.'},
+  {grp:'Workspace',       name:'Lepide AI', desc:'Find critical files fast and stay secure — the Lepide AI way.', ai:true, tag:'NEW'}
+];
+
+const ARROW='<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SECTIONS=[['Security modules','#sec-security'],['Workspace','#sec-workspace']];
+
+/* This is a Protect-only prototype: every tile looks/behaves normally, but only
+   Protect navigates — other tiles show a hint instead. */
+const LIVE_MODULE='Protect';
+const SCOPE_HINT='This prototype is for the Protect module only. Open the Protect card to continue.';
+
+function tile(m){
+  const a=document.createElement('a');
+  a.className='tile'+(m.ai?' ai':'');
+  a.href='dashboard.html?module='+encodeURIComponent(m.name);
+  a.setAttribute('aria-label',m.name+' — '+m.desc);
+  // the AI card's icon circle *is* the orb — the glyph rides on top of it
+  const orbLayers=m.ai?'<span class="orb-glow"></span><span class="orb"><span class="liquid-layer"></span></span>':'';
+  a.innerHTML=`${m.ai?'<span class="aura" aria-hidden="true"><i></i><i></i><i></i></span>':''}${m.tag?`<span class="tag">${m.tag}</span>`:''}
+    <span class="ico${m.ai?' ico--orb':''}" aria-hidden="true">${orbLayers}${ICON[m.name]}</span>
+    <h3>${m.name}</h3>
+    <p>${m.desc}</p>
+    <span class="arrow" aria-hidden="true">${ARROW}</span>`;
+  // only Protect is wired up in this prototype; the rest hint instead of navigating
+  if(m.name!==LIVE_MODULE) a.addEventListener('click',e=>{ e.preventDefault(); toast(SCOPE_HINT); });
+  return a;
+}
+
+SECTIONS.forEach(([grp,sel])=>{
+  const box=$('.grid',$(sel));
+  MODULES.filter(m=>m.grp===grp).forEach(m=>box.appendChild(tile(m)));
+});
+
+/* ---------- decorative hex field ---------- */
+(function hexField(){
+  const svg=$('#hex'),NS='http://www.w3.org/2000/svg';
+  const r=26,w=Math.sqrt(3)*r,h=r*1.5;
+  const cols=Math.ceil(innerWidth/w)+2,rows=Math.ceil(innerHeight/h)+2;
+  const pts=i=>Array.from({length:6},(_,k)=>{
+    const a=Math.PI/180*(60*k-90);
+    return [(i[0]+r*Math.cos(a)).toFixed(1),(i[1]+r*Math.sin(a)).toFixed(1)].join(',');
+  }).join(' ');
+  const g=document.createElementNS(NS,'g');
+  g.setAttribute('fill','none');
+  g.setAttribute('stroke','#1C4599');
+  g.setAttribute('stroke-width','1');
+  for(let row=0;row<rows;row++){
+    for(let col=0;col<cols;col++){
+      const cx=col*w+(row%2?w/2:0),cy=row*h;
+      // fades in toward the far right corner only — decoration, never competition
+      const t=(cx/innerWidth)*.7+(cy/innerHeight)*.3;
+      if(t<.62)continue;
+      const p=document.createElementNS(NS,'polygon');
+      p.setAttribute('points',pts([cx,cy]));
+      p.setAttribute('opacity',(Math.min(1,(t-.62)/.38)*0.085).toFixed(3));
+      g.appendChild(p);
+    }
+  }
+  svg.appendChild(g);
+})();
+
+/* ---------- misc ---------- */
+const toastEl=$('#toast');
+function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(window._t);window._t=setTimeout(()=>toastEl.classList.remove('show'),1800);}
+$('#gearBtn').onclick=()=>toast('Settings');
+$('#avatar').onclick=()=>toast('Signed in as Ramsarjal');
+</script>
+<script src="lepidus-product-polish.js?v=20260726-1"></script>
+</body>
+</html>
